@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Flame — الشعلة</title>
+<style>
+  :root{
+    --black:#000000;
+    --ink:#0a0a0a;
+    --card:#ffffff;
+    --card-text:#111111;
+    --muted:#5c5c5c;
+    --red:#e10600;
+    --red-dark:#b00500;
+    --line:#e4e4e4;
+    --grey:#9a9a9a;
+    --grey-bg:#2a2a2a;
+    --radius:14px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--black);
+    color:#fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:84px;
+  }
+  button, input, select{ font-family:inherit; }
+  button{ cursor:pointer; }
+  :focus-visible{ outline:3px solid var(--red); outline-offset:2px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    background:#000; border-bottom:1px solid #262626;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    padding:10px 14px;
+  }
+  .brand{ display:flex; align-items:center; gap:9px; margin-inline-end:auto; }
+  .brand .flame-badge{
+    width:40px; height:40px; border-radius:10px; background:#141414;
+    border:1px solid #2c2c2c; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .brand h1{ font-size:19px; margin:0; font-weight:800; letter-spacing:.2px; color:#fff; }
+  .brand h1 .ar-name{ color:var(--red); }
+  .lang-switch{ display:flex; background:#1b1b1b; border:1px solid #333; border-radius:999px; padding:3px; gap:2px; }
+  .lang-switch button{
+    border:0; background:transparent; color:#cfcfcf; font-weight:700; font-size:13px;
+    min-height:36px; min-width:44px; padding:6px 10px; border-radius:999px;
+  }
+  .lang-switch button.active{ background:var(--red); color:#fff; }
+  .data-btns{ display:flex; gap:8px; }
+  .data-btns button{
+    background:#fff; color:#000; border:0; border-radius:9px; font-weight:700; font-size:13px;
+    min-height:38px; padding:8px 12px; display:inline-flex; align-items:center; gap:6px;
+  }
+  .data-btns button:active{ background:#ddd; }
+
+  /* ---------- Layout ---------- */
+  .layout{ display:flex; align-items:flex-start; max-width:1180px; margin:0 auto; }
+  .sidebar{
+    display:none; flex-direction:column; gap:6px; padding:20px 14px; width:210px; flex:none;
+    position:sticky; top:64px;
+  }
+  .sidebar button{
+    display:flex; align-items:center; gap:10px; text-align:start;
+    background:transparent; color:#d8d8d8; border:1px solid transparent;
+    font-size:15px; font-weight:700; padding:12px 14px; border-radius:10px; min-height:48px;
+  }
+  .sidebar button .nav-ico{ width:22px; text-align:center; flex:none; }
+  .sidebar button.active{ background:#fff; color:#000; }
+  .sidebar button.active svg *{ stroke:#000; }
+  main{ flex:1; min-width:0; padding:16px 14px 30px; width:100%; }
+  @media (min-width:860px){
+    body{ padding-bottom:0; }
+    .sidebar{ display:flex; }
+    .bottomnav{ display:none !important; }
+    main{ padding:22px 22px 40px; }
+  }
+
+  .bottomnav{
+    position:fixed; bottom:0; left:0; right:0; z-index:40;
+    background:#0d0d0d; border-top:1px solid #2b2b2b;
+    display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  .bottomnav button{
+    flex:1; background:transparent; border:0; color:#a9a9a9;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:11px; font-weight:700; padding:7px 2px; min-height:52px; border-radius:8px;
+  }
+  .bottomnav button.active{ color:#fff; }
+  .bottomnav button.active .nav-dot{ background:var(--red); }
+  .nav-dot{ width:5px; height:5px; border-radius:50%; background:transparent; }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+  .screen-title{ font-size:24px; font-weight:800; margin:2px 0 4px; color:#fff; }
+  .screen-sub{ color:#bdbdbd; font-size:14px; margin:0 0 16px; }
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card); color:var(--card-text); border-radius:var(--radius);
+    padding:18px; margin-bottom:14px;
+  }
+  .card h2{ font-size:17px; font-weight:800; margin:0 0 6px; }
+  .card h3{ font-size:15px; font-weight:800; margin:0 0 6px; }
+  .card .sub{ color:var(--muted); font-size:13px; margin:0 0 12px; }
+
+  /* Player card */
+  .player-card{ border-top:5px solid var(--red); }
+  .player-top{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .avatar{
+    width:58px; height:58px; border-radius:50%; background:#000; color:#fff; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800;
+    border:3px solid var(--red);
+  }
+  .player-name{ font-size:21px; font-weight:800; line-height:1.15; }
+  .player-level{ color:var(--red); font-weight:800; font-size:14px; }
+  .streak-box{
+    margin-inline-start:auto; text-align:center; background:#000; color:#fff;
+    border-radius:12px; padding:9px 16px; min-width:96px;
+  }
+  .streak-box .num{ font-size:24px; font-weight:800; line-height:1; display:flex; align-items:center; gap:5px; justify-content:center; }
+  .streak-box .lbl{ font-size:11px; color:#c9c9c9; font-weight:700; margin-top:3px; }
+  .xp-row{ display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin:16px 0 6px; }
+  .xp-row .xp-total{ color:var(--red); }
+  .best-streak{ font-size:12px; color:var(--muted); margin-top:8px; font-weight:600; }
+
+  /* Progress bars */
+  .bar{ background:#e7e7e7; border-radius:999px; height:12px; overflow:hidden; }
+  .bar.thick{ height:16px; }
+  .bar > .fill{ background:var(--red); height:100%; border-radius:999px; transition:width .45s ease; min-width:0; }
+  .bar.on-dark{ background:#333; }
+
+  /* Score + ring */
+  .score-flex{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
+  .ring-wrap{ position:relative; width:132px; height:132px; flex:none; margin:0 auto; }
+  .ring-wrap svg{ transform:rotate(-90deg); }
+  .ring-center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-center .pct{ font-size:30px; font-weight:800; line-height:1; }
+  .ring-center .of{ font-size:12px; color:var(--muted); font-weight:700; margin-top:3px; }
+  .score-side{ flex:1; min-width:190px; }
+  .mini-list{ list-style:none; margin:8px 0 0; padding:0; font-size:14px; }
+  .mini-list li{ display:flex; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .mini-list li:last-child{ border-bottom:0; }
+  .tick{ width:20px; height:20px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; }
+  .tick.done{ background:var(--red); color:#fff; }
+  .tick.todo{ background:#eee; color:#999; border:1.5px solid #ccc; }
+  .mini-list .is-done{ color:var(--muted); text-decoration:line-through; }
+
+  /* Quests */
+  .quest{
+    display:flex; align-items:center; gap:12px; width:100%;
+    background:#fff; color:var(--card-text); border:2px solid var(--line);
+    border-radius:12px; padding:13px 14px; margin-bottom:10px; text-align:start;
+  }
+  .quest .qcheck{
+    width:34px; height:34px; border-radius:9px; border:2.5px solid #c9c9c9; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; color:#fff;
+    background:#fff;
+  }
+  .quest.done{ border-color:var(--red); background:#fff5f5; }
+  .quest.done .qcheck{ background:var(--red); border-color:var(--red); }
+  .quest .qtitle{ font-size:15px; font-weight:700; flex:1; min-width:0; }
+  .quest.done .qtitle{ color:#777; text-decoration:line-through; }
+  .quest .qxp{ background:#000; color:#fff; font-size:12px; font-weight:800; border-radius:999px; padding:4px 9px; flex:none; }
+  .quest.done .qxp{ background:var(--red); }
+  .quest-tools{ display:flex; gap:6px; margin:-4px 0 12px; padding-inline-start:60px; }
+  .quest-tools button{
+    background:#1c1c1c; color:#fff; border:1px solid #3a3a3a; border-radius:8px;
+    font-size:12px; font-weight:700; padding:7px 12px; min-height:36px;
+  }
+  .btn-red{
+    background:var(--red); color:#fff; border:0; border-radius:10px; font-weight:800; font-size:14px;
+    padding:12px 18px; min-height:46px; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn-red:active{ background:var(--red-dark); }
+  .btn-black{
+    background:#000; color:#fff; border:0; border-radius:10px; font-weight:800; font-size:14px;
+    padding:12px 18px; min-height:46px; display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  }
+  .btn-ghost{
+    background:#fff; color:#000; border:2px solid #000; border-radius:10px; font-weight:800; font-size:13px;
+    padding:9px 14px; min-height:42px;
+  }
+  .btn-small{ padding:8px 13px; min-height:38px; font-size:13px; border-radius:8px; }
+
+  /* Stats */
+  .stats-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+  @media (max-width:560px){ .stats-grid{ grid-template-columns:1fr 1fr 1fr; gap:8px; } .stat .big{ font-size:21px !important; } }
+  .stat{ background:#fff; color:#111; border-radius:12px; padding:14px 12px; text-align:center; }
+  .stat .big{ font-size:27px; font-weight:800; line-height:1.1; }
+  .stat .big.red{ color:var(--red); }
+  .stat .lbl{ font-size:12px; color:var(--muted); font-weight:700; margin-top:4px; }
+
+  /* Bar charts */
+  .chart{ display:flex; align-items:flex-end; gap:6px; height:170px; padding-top:18px; }
+  .chart .col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; min-width:0; }
+  .chart .col .val{ font-size:11px; font-weight:800; color:#111; }
+  .chart .col .track{ width:100%; max-width:44px; flex:1; display:flex; align-items:flex-end; background:#f0f0f0; border-radius:7px 7px 0 0; width:100%; }
+  .chart .col .fillbar{ background:var(--red); width:100%; border-radius:7px 7px 0 0; min-height:3px; transition:height .4s ease; }
+  .chart .col .fillbar.grey{ background:#c9c9c9; }
+  .chart .col .fillbar.black{ background:#111; }
+  .chart .col .day{ font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; }
+  .chart .col.today .day{ color:var(--red); }
+  .chart.month-chart{ height:150px; gap:3px; }
+  .chart.month-chart .col .val{ display:none; }
+  .chart.month-chart .col .day{ font-size:9px; }
+  .chart-legend{ font-size:12px; color:var(--muted); margin-top:10px; font-weight:600; }
+
+  /* Goals */
+  .goal-head{ display:flex; align-items:flex-start; gap:10px; }
+  .goal-head .gtitle{ font-size:16px; font-weight:800; flex:1; min-width:0; }
+  .pace{ font-size:11px; font-weight:800; border-radius:999px; padding:4px 10px; flex:none; letter-spacing:.4px; }
+  .pace.on{ background:#000; color:#fff; }
+  .pace.ahead{ background:var(--red); color:#fff; }
+  .pace.behind{ background:#fff; color:var(--red); border:2px solid var(--red); padding:2px 8px; }
+  .goal-nums{ display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin:10px 0 6px; }
+  .goal-nums .pct{ color:var(--red); }
+  .goal-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .goal-actions input[type="number"]{
+    width:110px; padding:10px; border:2px solid #ccc; border-radius:9px; font-size:15px; min-height:44px; color:#000; background:#fff;
+  }
+  .icon-btn{
+    background:#f1f1f1; border:1.5px solid #ddd; color:#111; border-radius:8px;
+    min-width:38px; min-height:38px; font-size:14px; font-weight:800; padding:6px 9px;
+  }
+  .goal-tools{ margin-inline-start:auto; display:flex; gap:6px; }
+  .complete-tag{ display:inline-block; background:var(--red); color:#fff; font-weight:800; font-size:12px; border-radius:999px; padding:4px 11px; margin-top:10px; }
+  .month-nav{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .month-nav .mname{ font-size:18px; font-weight:800; color:#fff; flex:1; text-align:center; }
+  .month-nav button{
+    background:#fff; color:#000; border:0; border-radius:9px; min-width:44px; min-height:44px;
+    font-size:18px; font-weight:800;
+  }
+  .month-nav button:disabled{ opacity:.35; }
+
+  .year-goal .ytitle{ font-size:17px; }
+  .mtargets{ margin:12px 0 0; padding:0; list-style:none; font-size:13px; }
+  .mtargets li{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); }
+  .mtargets li:last-child{ border-bottom:0; }
+  .mtargets .m{ font-weight:700; color:var(--muted); }
+  .mtargets .cur{ color:var(--red); font-weight:800; }
+
+  /* Challenges */
+  .big-challenge{ text-align:center; }
+  .big-challenge .dayx{ font-size:44px; font-weight:800; line-height:1.05; }
+  .big-challenge .dayx span{ color:var(--red); }
+  .badges-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+  .badge{
+    border-radius:12px; padding:16px 12px; text-align:center; border:2px solid var(--line); background:#fafafa;
+  }
+  .badge .bicon{
+    width:52px; height:52px; margin:0 auto 9px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .badge.unlocked{ border-color:var(--red); background:#fff; }
+  .badge.unlocked .bicon{ background:var(--red); color:#fff; }
+  .badge.locked{ color:#8a8a8a; }
+  .badge.locked .bicon{ background:#e3e3e3; color:#9a9a9a; }
+  .badge .bname{ font-size:13px; font-weight:800; line-height:1.3; }
+  .badge .bdesc{ font-size:11px; color:var(--muted); margin-top:4px; line-height:1.35; }
+  .badge .bstate{ font-size:11px; font-weight:800; margin-top:7px; letter-spacing:.4px; }
+  .badge.unlocked .bstate{ color:var(--red); }
+
+  .empty-note{ color:var(--muted); font-size:14px; text-align:center; padding:16px 6px; font-weight:600; }
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:80;
+    display:none; align-items:center; justify-content:center; padding:16px;
+  }
+  .overlay.open{ display:flex; }
+  .modal{ background:#fff; color:#111; border-radius:16px; padding:22px; width:100%; max-width:430px; max-height:88vh; overflow:auto; }
+  .modal h2{ margin:0 0 14px; font-size:19px; font-weight:800; }
+  .field{ margin-bottom:13px; }
+  .field label{ display:block; font-size:13px; font-weight:800; margin-bottom:6px; }
+  .field input, .field select{
+    width:100%; padding:11px; border:2px solid #ccc; border-radius:9px; font-size:15px; min-height:46px; color:#000; background:#fff;
+  }
+  .modal-btns{ display:flex; gap:9px; margin-top:16px; }
+  .modal-btns .btn-red, .modal-btns .btn-ghost{ flex:1; }
+  .btn-danger{ background:#fff; color:var(--red); border:2px solid var(--red); border-radius:10px; font-weight:800; padding:11px; min-height:46px; width:100%; margin-top:10px; }
+
+  /* Level up */
+  .levelup-modal{ text-align:center; border-top:6px solid var(--red); }
+  .levelup-modal .lu-title{ font-size:32px; font-weight:800; letter-spacing:1px; margin:10px 0 2px; }
+  .levelup-modal .lu-level{ font-size:19px; font-weight:800; color:var(--red); }
+  .levelup-modal p{ color:var(--muted); font-size:14px; }
+  #confetti{ position:fixed; inset:0; pointer-events:none; z-index:90; display:none; }
+
+  .toast{
+    position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--red); color:#fff; font-weight:800; font-size:15px; border-radius:999px;
+    padding:11px 22px; z-index:95; opacity:0; pointer-events:none; transition:all .3s ease;
+    box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  @media (min-width:860px){ .toast{ bottom:36px; } }
+  @media (prefers-reduced-motion: reduce){
+    .bar > .fill, .chart .col .fillbar, .toast{ transition:none; }
+  }
+</style>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Flame">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="flame-badge" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.4-2.2-1-3.2-.5 1-1.2 1.7-2 2.2.3-2.7-.3-6.5-2-10z" fill="#e10600"/><path d="M12 21.5a3.2 3.2 0 0 1-3.2-3.2c0-1.3.7-2.2 1.4-3 .6-.7 1.3-1.4 1.8-2.3.5.9 1.2 1.6 1.8 2.3.7.8 1.4 1.7 1.4 3A3.2 3.2 0 0 1 12 21.5z" fill="#fff"/></svg>
+    </span>
+    <h1>Flame <span class="ar-name">— الشعلة</span></h1>
+  </div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="fr">FR</button>
+    <button type="button" data-lang="ar">عربي</button>
+  </div>
+  <div class="data-btns">
+    <button type="button" id="btn-export">⬇ <span data-i18n="export">Export</span></button>
+    <button type="button" id="btn-import">⬆ <span data-i18n="import">Import</span></button>
+    <input type="file" id="file-import" accept="application/json,.json" hidden />
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <main>
+    <!-- ============ TODAY ============ -->
+    <section class="screen" id="screen-today">
+      <div class="card player-card">
+        <div class="player-top">
+          <div class="avatar">Y</div>
+          <div>
+            <div class="player-name">Yassine</div>
+            <div class="player-level"><span data-i18n="level">Level</span> <span id="p-level">1</span></div>
+          </div>
+          <div class="streak-box">
+            <div class="num">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.4-2.2-1-3.2-.5 1-1.2 1.7-2 2.2.3-2.7-.3-6.5-2-10z" fill="#e10600"/></svg>
+              <span id="p-streak">0</span>
+            </div>
+            <div class="lbl" data-i18n="streakDays">Day streak</div>
+          </div>
+        </div>
+        <div class="xp-row">
+          <span><span data-i18n="totalXp">Total XP</span>: <span class="xp-total" id="p-xp">0</span></span>
+          <span id="p-xp-next"></span>
+        </div>
+        <div class="bar thick"><div class="fill" id="p-xp-bar" style="width:0%"></div></div>
+        <div class="best-streak"><span data-i18n="bestStreak">Best streak</span>: <span id="p-best">0</span> <span data-i18n="days">days</span></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="todayChartTitle">Today's progress</h2>
+        <p class="sub" id="today-date"></p>
+        <div class="score-flex">
+          <div class="ring-wrap" role="img" id="ring-img">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="56" fill="none" stroke="#ececec" stroke-width="13"/>
+              <circle id="ring-fg" cx="66" cy="66" r="56" fill="none" stroke="#e10600" stroke-width="13" stroke-linecap="round" stroke-dasharray="351.8" stroke-dashoffset="351.8"/>
+            </svg>
+            <div class="ring-center">
+              <div class="pct" id="today-pct">0%</div>
+              <div class="of" id="today-of"></div>
+            </div>
+          </div>
+          <div class="score-side">
+            <h3 data-i18n="questsStatus">Quests status</h3>
+            <ul class="mini-list" id="today-status-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="dailyQuests">Daily Quests</h2>
+        <p class="sub" data-i18n="questsHint">Tap a quest to complete it. Each quest earns +10 XP.</p>
+        <div id="quest-list"></div>
+        <button type="button" class="btn-red" id="btn-add-quest">＋ <span data-i18n="addQuest">Add quest</span></button>
+      </div>
+    </section>
+
+    <!-- ============ WEEK ============ -->
+    <section class="screen" id="screen-week">
+      <h2 class="screen-title" data-i18n="weekTitle">This Week</h2>
+      <p class="screen-sub" id="week-range"></p>
+      <div class="stats-grid">
+        <div class="stat"><div class="big red" id="w-avg">0%</div><div class="lbl" data-i18n="weekAvg">Week average</div></div>
+        <div class="stat"><div class="big" id="w-best">—</div><div class="lbl" data-i18n="bestDay">Best day</div></div>
+        <div class="stat"><div class="big red" id="w-xp">0</div><div class="lbl" data-i18n="xpThisWeek">XP this week</div></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="weekChartTitle">Week chart — daily scores</h2>
+        <p class="sub" data-i18n="weekChartSub">Each bar is one day's score.</p>
+        <div class="chart" id="week-chart"></div>
+        <p class="chart-legend" data-i18n="weekLegend">Black bar = perfect day (100%). Grey = day not played yet.</p>
+      </div>
+    </section>
+
+    <!-- ============ MONTH ============ -->
+    <section class="screen" id="screen-month">
+      <h2 class="screen-title" data-i18n="monthTitle">Monthly Goals</h2>
+      <p class="screen-sub" data-i18n="monthSub">Your goals for this month, and whether you are on pace.</p>
+      <div class="month-nav">
+        <button type="button" id="m-prev" aria-label="Previous month">‹</button>
+        <div class="mname" id="m-name"></div>
+        <button type="button" id="m-next" aria-label="Next month">›</button>
+      </div>
+      <div id="month-goals"></div>
+      <button type="button" class="btn-red" id="btn-add-goal" style="margin-bottom:14px;">＋ <span data-i18n="addGoal">Add monthly goal</span></button>
+      <div class="card">
+        <h2 data-i18n="monthChartTitle">Month chart — daily scores</h2>
+        <p class="sub"><span data-i18n="monthAvg">Month average</span>: <strong id="mo-avg" style="color:var(--red)">0%</strong></p>
+        <div class="chart month-chart" id="month-chart"></div>
+        <p class="chart-legend" data-i18n="monthLegend">One bar per day of the month. Height = that day's score.</p>
+      </div>
+    </section>
+
+    <!-- ============ YEAR ============ -->
+    <section class="screen" id="screen-year">
+      <h2 class="screen-title" data-i18n="yearTitle">Year Goals</h2>
+      <p class="screen-sub" data-i18n="yearSub">December 2026 → December 2027. One year, four big goals.</p>
+      <div id="year-goals"></div>
+      <div class="card">
+        <h2 data-i18n="yearChartTitle">Year chart — monthly averages</h2>
+        <p class="sub" data-i18n="yearChartSub">Your average daily score for each month of the year.</p>
+        <div class="chart" id="year-chart"></div>
+      </div>
+    </section>
+
+    <!-- ============ CHALLENGES ============ -->
+    <section class="screen" id="screen-challenges">
+      <h2 class="screen-title" data-i18n="challengesTitle">Challenges</h2>
+      <p class="screen-sub" data-i18n="challengesSub">Finish your daily system every day. Keep the flame alive.</p>
+
+      <div class="card big-challenge">
+        <div style="display:flex;justify-content:center;margin-bottom:6px;">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.4-2.2-1-3.2-.5 1-1.2 1.7-2 2.2.3-2.7-.3-6.5-2-10z" fill="#e10600"/><path d="M12 21.5a3.2 3.2 0 0 1-3.2-3.2c0-1.3.7-2.2 1.4-3 .6-.7 1.3-1.4 1.8-2.3.5.9 1.2 1.6 1.8 2.3.7.8 1.4 1.7 1.4 3A3.2 3.2 0 0 1 12 21.5z" fill="#111"/></svg>
+        </div>
+        <h2 data-i18n="mainChallenge">90-Day Challenge</h2>
+        <p class="sub" data-i18n="mainChallengeSub">Complete ALL daily quests in a day to count that day.</p>
+        <div class="dayx"><span data-i18n="dayWord">Day</span> <span id="c90-day">0</span> <span data-i18n="ofWord">of</span> 90</div>
+        <div class="bar thick" style="margin:14px 0 8px;"><div class="fill" id="c90-bar" style="width:0%"></div></div>
+        <p class="sub" id="c90-info" style="margin:0;"></p>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="miniChallenges">Monthly mini-challenges</h2>
+        <p class="sub" data-i18n="miniSub">Small challenges you create yourself. +1 day each time you do it — each day earns +10 XP.</p>
+        <div id="mini-list"></div>
+        <button type="button" class="btn-red" id="btn-add-challenge">＋ <span data-i18n="addChallenge">Add challenge</span></button>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="badges">Badges</h2>
+        <p class="sub" data-i18n="badgesSub">Achievements unlock automatically as you progress.</p>
+        <div class="badges-grid" id="badges-grid"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottomnav" id="bottomnav"></nav>
+
+<!-- Generic modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn-ghost" id="modal-cancel" data-i18n="cancel">Cancel</button>
+      <button type="button" class="btn-red" id="modal-save" data-i18n="save">Save</button>
+    </div>
+    <button type="button" class="btn-danger" id="modal-delete" style="display:none;" data-i18n="delete">Delete</button>
+  </div>
+</div>
+
+<!-- Level up -->
+<div class="overlay" id="levelup-overlay">
+  <div class="modal levelup-modal">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2c1 3-1.5 4.8-2.8 6.2C7.9 9.6 7 11 7 13a5 5 0 0 0 10 0c0-1.2-.4-2.2-1-3.2-.5 1-1.2 1.7-2 2.2.3-2.7-.3-6.5-2-10z" fill="#e10600"/><path d="M12 21.5a3.2 3.2 0 0 1-3.2-3.2c0-1.3.7-2.2 1.4-3 .6-.7 1.3-1.4 1.8-2.3.5.9 1.2 1.6 1.8 2.3.7.8 1.4 1.7 1.4 3A3.2 3.2 0 0 1 12 21.5z" fill="#111"/></svg>
+    <div class="lu-title" data-i18n="levelUp">LEVEL UP!</div>
+    <div class="lu-level"><span data-i18n="level">Level</span> <span id="lu-num">2</span></div>
+    <p data-i18n="levelUpSub">The flame burns stronger. Keep going.</p>
+    <button type="button" class="btn-red" id="lu-close" style="width:100%;" data-i18n="keepGoing">Keep going</button>
+  </div>
+</div>
+<canvas id="confetti" width="800" height="600"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= I18N ================= */
+var I18N = {
+en:{
+  export:"Export", import:"Import", level:"Level", totalXp:"Total XP", streakDays:"Day streak",
+  bestStreak:"Best streak", days:"days", xpToNext:"XP to next level", allQuestsDone:"All quests done today. Perfect day!",
+  todayChartTitle:"Today's progress", questsStatus:"Quests status", dailyQuests:"Daily Quests",
+  questsHint:"Tap a quest to complete it. Each quest earns +10 XP.", addQuest:"Add quest",
+  doneWord:"done", remainingWord:"to go", edit:"Edit", delete:"Delete", cancel:"Cancel", save:"Save",
+  navToday:"Today", navWeek:"Week", navMonth:"Month", navYear:"Year Goals", navChallenges:"Challenges",
+  weekTitle:"This Week", weekAvg:"Week average", bestDay:"Best day", xpThisWeek:"XP this week",
+  weekChartTitle:"Week chart — daily scores", weekChartSub:"Each bar is one day's score.",
+  weekLegend:"Black bar = perfect day (100%). Grey = day not played yet.",
+  monthTitle:"Monthly Goals", monthSub:"Your goals for this month, and whether you are on pace.",
+  addGoal:"Add monthly goal", monthChartTitle:"Month chart — daily scores", monthAvg:"Month average",
+  monthLegend:"One bar per day of the month. Height = that day's score.",
+  onPace:"ON PACE", ahead:"AHEAD", behind:"BEHIND", complete:"COMPLETED",
+  yearTitle:"Year Goals", yearSub:"December 2026 → December 2027. One year, four big goals.",
+  yearChartTitle:"Year chart — monthly averages", yearChartSub:"Your average daily score for each month of the year.",
+  monthlyTargets:"Monthly targets", thisMonth:"This month", addAmount:"Add", amountPh:"Amount",
+  challengesTitle:"Challenges", challengesSub:"Finish your daily system every day. Keep the flame alive.",
+  mainChallenge:"90-Day Challenge", mainChallengeSub:"Complete ALL daily quests in a day to count that day.",
+  dayWord:"Day", ofWord:"of", daysLeft:"days left", challengeDone:"Challenge complete — you did it!",
+  startedOn:"Started", perfectDays:"perfect days",
+  miniChallenges:"Monthly mini-challenges", miniSub:"Small challenges you create yourself. +1 day each time you do it — each day earns +10 XP.",
+  addChallenge:"Add challenge", noMinis:"No mini-challenges yet. Create your first one!",
+  badges:"Badges", badgesSub:"Achievements unlock automatically as you progress.",
+  unlocked:"UNLOCKED", locked:"LOCKED",
+  questName:"Quest name", newQuest:"New quest", editQuest:"Edit quest",
+  goalTitleF:"Goal title", newGoal:"New monthly goal", editGoal:"Edit monthly goal",
+  goalType:"Goal type", typeCount:"Actions count (tap +1)", typeMoney:"Money amount (add amounts)", typeHabit:"Daily habit (days done)",
+  targetF:"Target", unitF:"Unit (e.g. DH, $, posts)", unitPh:"e.g. DH",
+  challengeName:"Challenge name", newChallenge:"New mini-challenge", editChallenge:"Edit challenge",
+  targetDaysF:"Target days", markDay:"+1 day", undoDay:"−1",
+  levelUp:"LEVEL UP!", levelUpSub:"The flame burns stronger. Keep going.", keepGoing:"Keep going",
+  importOk:"Backup restored.", importBad:"That file is not a valid Flame backup.",
+  q1:"Wake up at 07:00", q2:"Deep Work — Social Media Management study (1h30)", q3:"English study (1 hour)",
+  q4:"Scrolling under 30 minutes", q5:"No phone games",
+  gDec1:"Deep Work SMM days", gDec2:"English study days", gDec3:"Save for the PC", gDec4:"Actions toward first online sales",
+  yg1:"Build income from Social Media Management", yg1sub:"First client, then regular income",
+  yg2:"First $400 from online sales", yg2sub:"Teesy shops — Spreadshirt & TeePublic",
+  yg3:"English — reach a strong level", yg3sub:"Study progress toward a strong level",
+  yg4:"Save 5,000 DH for a PC", yg4sub:"A stronger PC for video editing",
+  unitIncome:"$ monthly income", unitSales:"$ sales", unitPercent:"% of the way", unitDH:"DH saved",
+  mtYg1:"Sign the first SMM client", mtYg2:"First sales from the shops", mtYg3:"Daily English hour, all month", mtYg4:"First savings toward the PC",
+  bFirst:"First Flame", bFirstD:"Complete your first quest",
+  bStreak7:"7-Day Streak", bStreak7D:"Complete all quests 7 days in a row",
+  bStreak30:"30-Day Streak", bStreak30D:"Complete all quests 30 days in a row",
+  bGoal:"Goal Crusher", bGoalD:"Complete a monthly goal",
+  bChamp:"Champion", bChampD:"Finish a challenge",
+  bLevel5:"Level 5", bLevel5D:"Reach Level 5",
+  todayWord:"Today"
+},
+fr:{
+  export:"Exporter", import:"Importer", level:"Niveau", totalXp:"XP total", streakDays:"Jours de suite",
+  bestStreak:"Meilleure série", days:"jours", xpToNext:"XP avant le niveau suivant", allQuestsDone:"Toutes les quêtes du jour sont terminées. Journée parfaite !",
+  todayChartTitle:"Progression du jour", questsStatus:"État des quêtes", dailyQuests:"Quêtes du jour",
+  questsHint:"Touche une quête pour la valider. Chaque quête rapporte +10 XP.", addQuest:"Ajouter une quête",
+  doneWord:"faites", remainingWord:"restantes", edit:"Modifier", delete:"Supprimer", cancel:"Annuler", save:"Enregistrer",
+  navToday:"Aujourd'hui", navWeek:"Semaine", navMonth:"Mois", navYear:"Objectifs année", navChallenges:"Défis",
+  weekTitle:"Cette semaine", weekAvg:"Moyenne semaine", bestDay:"Meilleur jour", xpThisWeek:"XP cette semaine",
+  weekChartTitle:"Graphique semaine — scores quotidiens", weekChartSub:"Chaque barre = le score d'un jour.",
+  weekLegend:"Barre noire = journée parfaite (100 %). Gris = jour pas encore joué.",
+  monthTitle:"Objectifs du mois", monthSub:"Tes objectifs du mois, et si tu es dans le rythme.",
+  addGoal:"Ajouter un objectif mensuel", monthChartTitle:"Graphique du mois — scores quotidiens", monthAvg:"Moyenne du mois",
+  monthLegend:"Une barre par jour du mois. La hauteur = le score du jour.",
+  onPace:"DANS LE RYTHME", ahead:"EN AVANCE", behind:"EN RETARD", complete:"TERMINÉ",
+  yearTitle:"Objectifs de l'année", yearSub:"Décembre 2026 → décembre 2027. Un an, quatre grands objectifs.",
+  yearChartTitle:"Graphique de l'année — moyennes mensuelles", yearChartSub:"Ton score quotidien moyen pour chaque mois de l'année.",
+  monthlyTargets:"Objectifs mensuels", thisMonth:"Ce mois-ci", addAmount:"Ajouter", amountPh:"Montant",
+  challengesTitle:"Défis", challengesSub:"Termine ton système quotidien chaque jour. Garde la flamme allumée.",
+  mainChallenge:"Défi 90 jours", mainChallengeSub:"Termine TOUTES les quêtes du jour pour compter ce jour.",
+  dayWord:"Jour", ofWord:"sur", daysLeft:"jours restants", challengeDone:"Défi terminé — tu l'as fait !",
+  startedOn:"Commencé le", perfectDays:"jours parfaits",
+  miniChallenges:"Mini-défis du mois", miniSub:"De petits défis que tu crées toi-même. +1 jour à chaque fois — chaque jour rapporte +10 XP.",
+  addChallenge:"Ajouter un défi", noMinis:"Aucun mini-défi pour le moment. Crée le premier !",
+  badges:"Badges", badgesSub:"Les succès se débloquent automatiquement au fil de ta progression.",
+  unlocked:"DÉBLOQUÉ", locked:"VERROUILLÉ",
+  questName:"Nom de la quête", newQuest:"Nouvelle quête", editQuest:"Modifier la quête",
+  goalTitleF:"Titre de l'objectif", newGoal:"Nouvel objectif mensuel", editGoal:"Modifier l'objectif",
+  goalType:"Type d'objectif", typeCount:"Nombre d'actions (+1)", typeMoney:"Montant d'argent (ajouter des montants)", typeHabit:"Habitude quotidienne (jours faits)",
+  targetF:"Objectif (cible)", unitF:"Unité (ex. DH, $, posts)", unitPh:"ex. DH",
+  challengeName:"Nom du défi", newChallenge:"Nouveau mini-défi", editChallenge:"Modifier le défi",
+  targetDaysF:"Jours visés", markDay:"+1 jour", undoDay:"−1",
+  levelUp:"NIVEAU SUPÉRIEUR !", levelUpSub:"La flamme brûle plus fort. Continue.", keepGoing:"Continuer",
+  importOk:"Sauvegarde restaurée.", importBad:"Ce fichier n'est pas une sauvegarde Flame valide.",
+  q1:"Se lever à 07:00", q2:"Deep Work — Étude Social Media Management (1h30)", q3:"Étude d'anglais (1 heure)",
+  q4:"Scrolling moins de 30 minutes", q5:"Aucun jeu sur le téléphone",
+  gDec1:"Jours de Deep Work SMM", gDec2:"Jours d'étude d'anglais", gDec3:"Épargner pour le PC", gDec4:"Actions vers les premières ventes en ligne",
+  yg1:"Créer un revenu avec le Social Media Management", yg1sub:"Premier client, puis un revenu régulier",
+  yg2:"Premiers 400 $ de ventes en ligne", yg2sub:"Boutiques Teesy — Spreadshirt & TeePublic",
+  yg3:"Anglais — atteindre un niveau solide", yg3sub:"Progression vers un niveau solide",
+  yg4:"Épargner 5 000 DH pour un PC", yg4sub:"Un PC plus puissant pour le montage vidéo",
+  unitIncome:"$ de revenu mensuel", unitSales:"$ de ventes", unitPercent:"% du parcours", unitDH:"DH épargnés",
+  mtYg1:"Signer le premier client SMM", mtYg2:"Premières ventes des boutiques", mtYg3:"Une heure d'anglais par jour, tout le mois", mtYg4:"Première épargne pour le PC",
+  bFirst:"Première flamme", bFirstD:"Termine ta première quête",
+  bStreak7:"Série de 7 jours", bStreak7D:"Termine toutes les quêtes 7 jours de suite",
+  bStreak30:"Série de 30 jours", bStreak30D:"Termine toutes les quêtes 30 jours de suite",
+  bGoal:"Écrase-objectifs", bGoalD:"Termine un objectif mensuel",
+  bChamp:"Champion", bChampD:"Termine un défi",
+  bLevel5:"Niveau 5", bLevel5D:"Atteins le niveau 5",
+  todayWord:"Aujourd'hui"
+},
+ar:{
+  export:"تصدير", import:"استيراد", level:"المستوى", totalXp:"مجموع XP", streakDays:"أيام متتالية",
+  bestStreak:"أفضل سلسلة", days:"يوم", xpToNext:"XP للمستوى الجاي", allQuestsDone:"كملتي مهام اليوم كاملين. نهار مثالي!",
+  todayChartTitle:"تقدم اليوم", questsStatus:"حالة المهام", dailyQuests:"مهام اليوم",
+  questsHint:"اضغط على مهمة باش تكملها. كل مهمة كتربحك +10 XP.", addQuest:"زيد مهمة",
+  doneWord:"تكملات", remainingWord:"باقية", edit:"عدّل", delete:"حيّد", cancel:"إلغاء", save:"حفظ",
+  navToday:"اليوم", navWeek:"الأسبوع", navMonth:"الشهر", navYear:"أهداف السنة", navChallenges:"التحديات",
+  weekTitle:"هاد الأسبوع", weekAvg:"معدل الأسبوع", bestDay:"أحسن نهار", xpThisWeek:"XP هاد الأسبوع",
+  weekChartTitle:"مبيان الأسبوع — نتائج الأيام", weekChartSub:"كل عمود هو نتيجة نهار واحد.",
+  weekLegend:"عمود أسود = نهار مثالي (100%). رمادي = نهار مازال ما تلعب.",
+  monthTitle:"أهداف الشهر", monthSub:"أهدافك لهاد الشهر، وواش نتا في الإيقاع الصحيح.",
+  addGoal:"زيد هدف شهري", monthChartTitle:"مبيان الشهر — نتائج الأيام", monthAvg:"معدل الشهر",
+  monthLegend:"عمود لكل نهار في الشهر. الارتفاع = نتيجة داك النهار.",
+  onPace:"في الإيقاع", ahead:"متقدم", behind:"متأخر", complete:"تكمل",
+  yearTitle:"أهداف السنة", yearSub:"دجنبر 2026 ← دجنبر 2027. سنة وحدة، ربعة أهداف كبار.",
+  monthlyTargets:"الأهداف الشهرية", thisMonth:"هاد الشهر", addAmount:"زيد", amountPh:"المبلغ",
+  yearChartTitle:"مبيان السنة — المعدلات الشهرية", yearChartSub:"المعدل اليومي ديالك لكل شهر في السنة.",
+  challengesTitle:"التحديات", challengesSub:"كمل النظام اليومي ديالك كل نهار. خلي الشعلة شاعلة.",
+  mainChallenge:"تحدي 90 يوم", mainChallengeSub:"كمل مهام اليوم كاملين باش يتحسب ليك داك النهار.",
+  dayWord:"النهار", ofWord:"من", daysLeft:"نهار باقي", challengeDone:"التحدي تكمل — درتيها!",
+  startedOn:"بدا في", perfectDays:"نهار مثالي",
+  miniChallenges:"تحديات صغيرة شهرية", miniSub:"تحديات صغيرة كتصايبها نتا. +1 نهار كل مرة كتديرها — كل نهار كيربحك +10 XP.",
+  addChallenge:"زيد تحدي", noMinis:"مازال ما كاين حتى تحدي صغير. صايب الأول ديالك!",
+  badges:"الشارات", badgesSub:"الإنجازات كتفتح تلقائيا ملي كتقدم.",
+  unlocked:"تفتحات", locked:"مقفولة",
+  questName:"اسم المهمة", newQuest:"مهمة جديدة", editQuest:"عدّل المهمة",
+  goalTitleF:"عنوان الهدف", newGoal:"هدف شهري جديد", editGoal:"عدّل الهدف",
+  goalType:"نوع الهدف", typeCount:"عدد الإجراءات (+1 بالضغط)", typeMoney:"مبلغ مالي (زيد مبالغ)", typeHabit:"عادة يومية (أيام تكملات)",
+  targetF:"الهدف (العدد المطلوب)", unitF:"الوحدة (مثال: درهم، $، منشورات)", unitPh:"مثال: درهم",
+  challengeName:"اسم التحدي", newChallenge:"تحدي صغير جديد", editChallenge:"عدّل التحدي",
+  targetDaysF:"عدد الأيام المطلوب", markDay:"+1 نهار", undoDay:"−1",
+  levelUp:"طلعتي مستوى!", levelUpSub:"الشعلة ولات أقوى. كمل.", keepGoing:"كمل",
+  importOk:"تمت استعادة النسخة الاحتياطية.", importBad:"هاد الملف ماشي نسخة احتياطية صالحة ديال Flame.",
+  q1:"فيق مع 07:00", q2:"Deep Work — دراسة Social Media Management (ساعة ونص)", q3:"دراسة English (ساعة)",
+  q4:"Scrolling أقل من 30 دقيقة", q5:"بلا ألعاب التليفون",
+  gDec1:"أيام Deep Work SMM", gDec2:"أيام دراسة English", gDec3:"جمع للحاسوب", gDec4:"إجراءات نحو أول مبيعات أونلاين",
+  yg1:"بناء دخل من Social Media Management", yg1sub:"أول كليان، من بعد دخل منتظم",
+  yg2:"أول 400 دولار من المبيعات أونلاين", yg2sub:"متاجر Teesy — Spreadshirt و TeePublic",
+  yg3:"English — الوصول لمستوى قوي", yg3sub:"التقدم نحو مستوى قوي",
+  yg4:"جمع 5,000 درهم للحاسوب", yg4sub:"حاسوب أقوى للمونتاج",
+  unitIncome:"دولار دخل شهري", unitSales:"دولار مبيعات", unitPercent:"% من الطريق", unitDH:"درهم تجمع",
+  mtYg1:"توقيع أول كليان SMM", mtYg2:"أول مبيعات من المتاجر", mtYg3:"ساعة English كل نهار، الشهر كامل", mtYg4:"أول ادخار للحاسوب",
+  bFirst:"أول شعلة", bFirstD:"كمل أول مهمة",
+  bStreak7:"سلسلة 7 أيام", bStreak7D:"كمل المهام كاملين 7 أيام متتالية",
+  bStreak30:"سلسلة 30 يوم", bStreak30D:"كمل المهام كاملين 30 يوم متتالية",
+  bGoal:"محطم الأهداف", bGoalD:"كمل هدف شهري",
+  bChamp:"بطل", bChampD:"سالي شي تحدي",
+  bLevel5:"المستوى 5", bLevel5D:"وصل للمستوى 5",
+  todayWord:"اليوم"
+}};
+var LOCALES = { en:"en-GB", fr:"fr-FR", ar:"ar-MA" };
+
+/* ================= STATE ================= */
+var LS_KEY = "flame_data_v1";
+function pad(n){ return (n<10?"0":"")+n; }
+function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function monthKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+function todayD(){ var d=new Date(); d.setHours(0,0,0,0); return d; }
+function parseKey(k){ var p=k.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+
+function defaultMonthlyGoals(){
+  return [
+    { id:"mg1", titleKey:"gDec1", title:"", type:"habit", target:20, current:0, unit:"" },
+    { id:"mg2", titleKey:"gDec2", title:"", type:"habit", target:20, current:0, unit:"" },
+    { id:"mg3", titleKey:"gDec3", title:"", type:"money", target:420, current:0, unit:"DH" },
+    { id:"mg4", titleKey:"gDec4", title:"", type:"count", target:10, current:0, unit:"" }
+  ];
+}
+function defaultState(){
+  var s = {
+    lang:"en",
+    xp:0,
+    screen:"today",
+    viewMonth: monthKey(todayD()),
+    quests:[
+      { id:"q1", titleKey:"q1", title:"" },
+      { id:"q2", titleKey:"q2", title:"" },
+      { id:"q3", titleKey:"q3", title:"" },
+      { id:"q4", titleKey:"q4", title:"" },
+      { id:"q5", titleKey:"q5", title:"" }
+    ],
+    days:{},          /* dateKey -> array of completed quest ids */
+    xpByDate:{},      /* dateKey -> xp earned that date */
+    monthlyGoals:{},  /* monthKey -> [goals] */
+    yearGoals:[
+      { id:"yg1", titleKey:"yg1", subKey:"yg1sub", unitKey:"unitIncome", mtKey:"mtYg1", target:1000, current:0, step:10 },
+      { id:"yg2", titleKey:"yg2", subKey:"yg2sub", unitKey:"unitSales", mtKey:"mtYg2", target:400, current:0, step:10 },
+      { id:"yg3", titleKey:"yg3", subKey:"yg3sub", unitKey:"unitPercent", mtKey:"mtYg3", target:100, current:0, step:5 },
+      { id:"yg4", titleKey:"yg4", subKey:"yg4sub", unitKey:"unitDH", mtKey:"mtYg4", target:5000, current:0, step:50 }
+    ],
+    challenge90Start: dateKey(todayD()),
+    minis:[ { id:"mc1", title:"30 days no phone games", target:30, current:0 } ],
+    everQuest:false
+  };
+  s.monthlyGoals[monthKey(todayD())] = defaultMonthlyGoals();
+  return s;
+}
+var state;
+try{
+  var raw = localStorage.getItem(LS_KEY);
+  state = raw ? JSON.parse(raw) : defaultState();
+  if(!state || !state.quests) state = defaultState();
+}catch(e){ state = defaultState(); }
+function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function t(k){ var d=I18N[state.lang]||I18N.en; return d[k] || I18N.en[k] || k; }
+function itemTitle(it){ return it.titleKey ? t(it.titleKey) : (it.title||""); }
+
+/* ================= GAME MATH ================= */
+function levelStartXp(level){ return (level-1)*level/2*100; } /* L1=0 L2=100 L3=300 L4=600 L5=1000 */
+function levelFromXp(xp){ var l=1; while(levelStartXp(l+1)<=xp) l++; return l; }
+function dayScore(k){
+  var done = state.days[k] || [];
+  if(!state.quests.length) return 0;
+  var valid = done.filter(function(id){ return state.quests.some(function(q){return q.id===id;}); });
+  return Math.round(valid.length/state.quests.length*100);
+}
+function isPerfect(k){ return state.quests.length>0 && dayScore(k)===100; }
+function currentStreak(){
+  var s=0, d=todayD();
+  if(!isPerfect(dateKey(d))) d.setDate(d.getDate()-1);
+  while(isPerfect(dateKey(d))){ s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+function bestStreak(){
+  var keys=Object.keys(state.days).sort(), best=0, run=0, prev=null;
+  keys.forEach(function(k){
+    if(isPerfect(k)){
+      if(prev && (parseKey(k)-parseKey(prev))===86400000) run++; else run=1;
+      if(run>best) best=run; prev=k;
+    } else { run=0; prev=null; }
+  });
+  return best;
+}
+function perfectDaysCount(){
+  return Object.keys(state.days).filter(function(k){ return k>=state.challenge90Start && isPerfect(k); }).length;
+}
+function addXp(amount, forDate){
+  var before = levelFromXp(state.xp);
+  state.xp = Math.max(0, state.xp + amount);
+  var k = forDate || dateKey(todayD());
+  state.xpByDate[k] = Math.max(0, (state.xpByDate[k]||0) + amount);
+  var after = levelFromXp(state.xp);
+  if(after>before){ showLevelUp(after); }
+}
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById("toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); },1600);
+}
+
+/* ================= NAV ================= */
+var NAV=[
+  { id:"today", key:"navToday", icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#e10600" stroke-width="2.2"/><path d="M12 7v5l3 2" stroke="#e10600" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+  { id:"week", key:"navWeek", icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 20V10M9.5 20V4M15 20v-8M20 20V7" stroke="#e10600" stroke-width="2.6" stroke-linecap="round"/></svg>' },
+  { id:"month", key:"navMonth", icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2.5" stroke="#e10600" stroke-width="2.2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="#e10600" stroke-width="2.2" stroke-linecap="round"/></svg>' },
+  { id:"year", key:"navYear", icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#e10600" stroke-width="2.2"/><circle cx="12" cy="12" r="3.5" fill="#e10600"/></svg>' },
+  { id:"challenges", key:"navChallenges", icon:'<svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M12 3c.8 2.4-1.2 3.9-2.2 5C8.7 9.2 8 10.3 8 12a4 4 0 0 0 8 0c0-1-.3-1.8-.8-2.6-.4.8-1 1.4-1.6 1.8.2-2.2-.2-5.3-1.6-8.2z" fill="#e10600"/></svg>' }
+];
+function buildNav(){
+  var html = NAV.map(function(n){
+    return '<button type="button" data-nav="'+n.id+'" class="'+(state.screen===n.id?"active":"")+'"><span class="nav-ico">'+n.icon+'</span><span>'+t(n.key)+'</span><span class="nav-dot"></span></button>';
+  }).join("");
+  document.getElementById("sidebar").innerHTML = html;
+  document.getElementById("bottomnav").innerHTML = html;
+  var btns = document.querySelectorAll("[data-nav]");
+  for(var i=0;i<btns.length;i++){ btns[i].addEventListener("click", function(){ goScreen(this.getAttribute("data-nav")); }); }
+}
+function goScreen(id){ state.screen=id; save(); render(); window.scrollTo(0,0); }
+
+/* ================= RENDER: SHARED ================= */
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmtDate(d){ try{ return d.toLocaleDateString(LOCALES[state.lang], { weekday:"long", day:"numeric", month:"long", year:"numeric" }); }catch(e){ return d.toDateString(); } }
+function fmtMonth(y,m){ var d=new Date(y,m,1); try{ return d.toLocaleDateString(LOCALES[state.lang], { month:"long", year:"numeric" }); }catch(e){ return (m+1)+"/"+y; } }
+
+function renderPlayer(){
+  var lvl = levelFromXp(state.xp);
+  var start = levelStartXp(lvl), next = levelStartXp(lvl+1);
+  var pct = Math.round((state.xp-start)/(next-start)*100);
+  document.getElementById("p-level").textContent = lvl;
+  document.getElementById("p-xp").textContent = state.xp;
+  document.getElementById("p-xp-next").textContent = (next-state.xp)+" "+t("xpToNext");
+  document.getElementById("p-xp-bar").style.width = pct+"%";
+  document.getElementById("p-streak").textContent = currentStreak();
+  document.getElementById("p-best").textContent = bestStreak();
+}
+
+/* ================= RENDER: TODAY ================= */
+function renderToday(){
+  renderPlayer();
+  var tk = dateKey(todayD());
+  document.getElementById("today-date").textContent = fmtDate(todayD());
+  var done = state.days[tk] || [];
+  var total = state.quests.length;
+  var doneCount = done.filter(function(id){ return state.quests.some(function(q){return q.id===id;}); }).length;
+  var pct = total ? Math.round(doneCount/total*100) : 0;
+  document.getElementById("today-pct").textContent = pct+"%";
+  document.getElementById("today-of").textContent = doneCount+" / "+total+" "+t("doneWord");
+  var circ = 351.8;
+  document.getElementById("ring-fg").style.strokeDashoffset = (circ - circ*pct/100).toFixed(1);
+  document.getElementById("ring-img").setAttribute("aria-label", pct+"%");
+
+  document.getElementById("today-status-list").innerHTML = state.quests.map(function(q){
+    var isDone = done.indexOf(q.id)>=0;
+    return '<li><span class="tick '+(isDone?"done":"todo")+'">'+(isDone?"✓":"")+'</span><span class="'+(isDone?"is-done":"")+'">'+esc(itemTitle(q))+'</span></li>';
+  }).join("") || '<li>'+esc(t("noMinis"))+'</li>';
+
+  document.getElementById("quest-list").innerHTML = state.quests.map(function(q){
+    var isDone = done.indexOf(q.id)>=0;
+    return '<div>'+
+      '<button type="button" class="quest '+(isDone?"done":"")+'" data-quest="'+q.id+'" aria-pressed="'+isDone+'">'+
+        '<span class="qcheck">'+(isDone?"✓":"")+'</span>'+
+        '<span class="qtitle">'+esc(itemTitle(q))+'</span>'+
+        '<span class="qxp">+10 XP</span>'+
+      '</button>'+
+      '<div class="quest-tools"><button type="button" data-edit-quest="'+q.id+'">'+esc(t("edit"))+'</button></div>'+
+    '</div>';
+  }).join("");
+  var qs = document.querySelectorAll("[data-quest]");
+  for(var i=0;i<qs.length;i++) qs[i].addEventListener("click", function(){ toggleQuest(this.getAttribute("data-quest")); });
+  var es = document.querySelectorAll("[data-edit-quest]");
+  for(var j=0;j<es.length;j++) es[j].addEventListener("click", function(){ openQuestModal(this.getAttribute("data-edit-quest")); });
+}
+function toggleQuest(id){
+  var tk = dateKey(todayD());
+  var done = state.days[tk] ? state.days[tk].slice() : [];
+  var idx = done.indexOf(id);
+  if(idx>=0){ done.splice(idx,1); addXp(-10, tk); }
+  else { done.push(id); addXp(10, tk); state.everQuest=true; toast("+10 XP"); }
+  state.days[tk]=done; save(); render();
+}
+
+/* ================= RENDER: WEEK ================= */
+function weekStart(d){ var x=new Date(d); var day=(x.getDay()+6)%7; x.setDate(x.getDate()-day); x.setHours(0,0,0,0); return x; }
+function renderWeek(){
+  var start = weekStart(todayD());
+  var days=[], scores=[], xpSum=0, playedSum=0, playedCount=0, bestIdx=-1, bestVal=-1;
+  for(var i=0;i<7;i++){
+    var d=new Date(start); d.setDate(d.getDate()+i);
+    var k=dateKey(d), s=dayScore(k);
+    days.push(d); scores.push(s);
+    xpSum += state.xpByDate[k]||0;
+    if(d<=todayD()){ playedSum+=s; playedCount++; if(s>bestVal){ bestVal=s; bestIdx=i; } }
+  }
+  var avg = playedCount ? Math.round(playedSum/playedCount) : 0;
+  document.getElementById("w-avg").textContent = avg+"%";
+  document.getElementById("w-xp").textContent = xpSum;
+  var end=new Date(start); end.setDate(end.getDate()+6);
+  document.getElementById("week-range").textContent =
+    start.toLocaleDateString(LOCALES[state.lang],{day:"numeric",month:"short"})+" — "+end.toLocaleDateString(LOCALES[state.lang],{day:"numeric",month:"short",year:"numeric"});
+  document.getElementById("w-best").textContent = bestIdx>=0
+    ? days[bestIdx].toLocaleDateString(LOCALES[state.lang],{weekday:"short"})+" · "+bestVal+"%" : "—";
+  document.getElementById("week-chart").innerHTML = days.map(function(d,i){
+    var isToday = dateKey(d)===dateKey(todayD());
+    var future = d>todayD();
+    var cls = scores[i]===100 ? "black" : (future ? "grey" : "");
+    var dayName = d.toLocaleDateString(LOCALES[state.lang],{weekday:"short"});
+    return '<div class="col'+(isToday?" today":"")+'"><span class="val">'+(future?"–":scores[i]+"%")+'</span>'+
+      '<div class="track"><div class="fillbar '+cls+'" style="height:'+Math.max(scores[i],2)+'%"></div></div>'+
+      '<span class="day">'+esc(dayName)+'</span></div>';
+  }).join("");
+}
+
+/* ================= RENDER: MONTH ================= */
+function goalsForMonth(mk){
+  if(!state.monthlyGoals[mk]){ state.monthlyGoals[mk] = defaultMonthlyGoals(); }
+  return state.monthlyGoals[mk];
+}
+function paceOf(goal, mk){
+  var p=mk.split("-"); var y=+p[0], m=+p[1]-1;
+  var dim = new Date(y, m+1, 0).getDate();
+  var elapsed;
+  var curMk = monthKey(todayD());
+  if(mk===curMk) elapsed = todayD().getDate();
+  else if(mk<curMk) elapsed = dim; else elapsed = 0;
+  var expected = goal.target * (elapsed/dim);
+  if(goal.current>=goal.target) return "complete";
+  if(goal.current>=expected*1.05) return "ahead";
+  if(goal.current>=expected*0.85) return "on";
+  return "behind";
+}
+function renderMonth(){
+  var p=state.viewMonth.split("-"); var y=+p[0], m=+p[1]-1;
+  document.getElementById("m-name").textContent = fmtMonth(y,m);
+  document.getElementById("m-next").disabled = state.viewMonth >= monthKey(todayD());
+  var goals = goalsForMonth(state.viewMonth);
+  var wrap = document.getElementById("month-goals");
+  if(!goals.length){ wrap.innerHTML = '<div class="card"><p class="empty-note">'+esc(t("noMinis"))+'</p></div>'; }
+  else wrap.innerHTML = goals.map(function(g){
+    var pct = g.target>0 ? Math.min(100, Math.round(g.current/g.target*100)) : 0;
+    var pace = paceOf(g, state.viewMonth);
+    var paceLbl = pace==="complete" ? t("complete") : pace==="ahead" ? t("ahead") : pace==="behind" ? t("behind") : t("onPace");
+    var actions="";
+    if(g.type==="count" || g.type==="habit"){
+      actions = '<button type="button" class="btn-red btn-small" data-gplus="'+g.id+'">+1</button>'+
+                '<button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−1</button>';
+    } else {
+      actions = '<input type="number" min="0" step="any" placeholder="'+esc(t("amountPh"))+'" id="amt-'+g.id+'">'+
+                '<button type="button" class="btn-red btn-small" data-gadd="'+g.id+'">'+esc(t("addAmount"))+'</button>'+
+                '<button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−</button>';
+    }
+    return '<div class="card">'+
+      '<div class="goal-head"><span class="gtitle">'+esc(itemTitle(g))+'</span><span class="pace '+pace+'">'+esc(paceLbl)+'</span></div>'+
+      '<div class="goal-nums"><span>'+g.current+' / '+g.target+(g.unit?' '+esc(g.unit):'')+'</span><span class="pct">'+pct+'%</span></div>'+
+      '<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'+
+      (pace==="complete" ? '<span class="complete-tag">✓ '+esc(t("complete"))+'</span>' : '')+
+      '<div class="goal-actions">'+actions+
+        '<span class="goal-tools"><button type="button" class="icon-btn" data-edit-goal="'+g.id+'" aria-label="'+esc(t("edit"))+'">✎</button></span>'+
+      '</div></div>';
+  }).join("");
+  bindGoalButtons();
+  /* month chart */
+  var dim = new Date(y, m+1, 0).getDate();
+  var sum=0, cnt=0, cols="";
+  for(var d=1; d<=dim; d++){
+    var dt=new Date(y,m,d); var k=dateKey(dt); var s=dayScore(k);
+    if(dt<=todayD()){ sum+=s; cnt++; }
+    var future = dt>todayD();
+    cols += '<div class="col'+(dateKey(dt)===dateKey(todayD())?" today":"")+'"><div class="track"><div class="fillbar '+(future?"grey":(s===100?"black":""))+'" style="height:'+Math.max(s,2)+'%"></div></div><span class="day">'+d+'</span></div>';
+  }
+  document.getElementById("month-chart").innerHTML = cols;
+  document.getElementById("mo-avg").textContent = (cnt?Math.round(sum/cnt):0)+"%";
+}
+function bindGoalButtons(){
+  function on(sel, fn){ var els=document.querySelectorAll(sel); for(var i=0;i<els.length;i++) els[i].addEventListener("click", function(){ fn(this); }); }
+  on("[data-gplus]", function(el){ changeGoal(el.getAttribute("data-gplus"), 1, true); });
+  on("[data-gminus]", function(el){ changeGoal(el.getAttribute("data-gminus"), -1, false); });
+  on("[data-gadd]", function(el){
+    var id=el.getAttribute("data-gadd"); var inp=document.getElementById("amt-"+id);
+    var v=parseFloat(inp.value); if(!v || v<=0) return;
+    changeGoal(id, v, true); inp.value="";
+  });
+  on("[data-edit-goal]", function(el){ openGoalModal(el.getAttribute("data-edit-goal")); });
+}
+function changeGoal(id, delta, award){
+  var goals = goalsForMonth(state.viewMonth);
+  var g = goals.find(function(x){return x.id===id;}); if(!g) return;
+  var wasComplete = g.current>=g.target;
+  g.current = Math.max(0, g.current + delta);
+  if(award && delta>0) { addXp(5); toast("+5 XP"); }
+  if(award && delta<0) addXp(-5);
+  if(!wasComplete && g.current>=g.target) addXp(20);
+  save(); render();
+}
+
+/* ================= RENDER: YEAR ================= */
+function renderYear(){
+  var curMk = monthKey(todayD());
+  document.getElementById("year-goals").innerHTML = state.yearGoals.map(function(g){
+    var pct = g.target>0 ? Math.min(100, Math.round(g.current/g.target*100)) : 0;
+    var monthly = Math.round(g.target/12*10)/10;
+    return '<div class="card year-goal">'+
+      '<div class="goal-head"><span class="gtitle ytitle">'+esc(itemTitle(g))+'</span><span class="pct" style="color:var(--red);font-weight:800;font-size:18px;">'+pct+'%</span></div>'+
+      '<p class="sub" style="margin-bottom:4px;">'+esc(t(g.subKey))+'</p>'+
+      '<div class="goal-nums"><span>'+g.current+' / '+g.target+' '+esc(t(g.unitKey))+'</span></div>'+
+      '<div class="bar thick"><div class="fill" style="width:'+pct+'%"></div></div>'+
+      '<ul class="mtargets">'+
+        '<li><span class="m">'+esc(t("monthlyTargets"))+' (≈ / 12)</span><span>'+monthly+' '+esc(t(g.unitKey))+'</span></li>'+
+        '<li><span class="m cur">'+esc(fmtMonth(todayD().getFullYear(), todayD().getMonth()))+' — '+esc(t("thisMonth"))+'</span><span>'+esc(t(g.mtKey))+'</span></li>'+
+      '</ul>'+
+      '<div class="goal-actions">'+
+        '<input type="number" min="0" step="any" placeholder="'+esc(t("amountPh"))+'" id="yamt-'+g.id+'">'+
+        '<button type="button" class="btn-red btn-small" data-yadd="'+g.id+'">'+esc(t("addAmount"))+' +</button>'+
+        '<button type="button" class="btn-ghost btn-small" data-yminus="'+g.id+'">−</button>'+
+        '<span class="goal-tools"><button type="button" class="icon-btn" data-edit-year="'+g.id+'" aria-label="'+esc(t("edit"))+'">✎</button></span>'+
+      '</div></div>';
+  }).join("");
+  var adds=document.querySelectorAll("[data-yadd]");
+  for(var i=0;i<adds.length;i++) adds[i].addEventListener("click", function(){
+    var id=this.getAttribute("data-yadd"); var inp=document.getElementById("yamt-"+id);
+    var v=parseFloat(inp.value); if(!v||v<=0) return; changeYear(id, v); inp.value="";
+  });
+  var mins=document.querySelectorAll("[data-yminus]");
+  for(var j=0;j<mins.length;j++) mins[j].addEventListener("click", function(){ changeYear(this.getAttribute("data-yminus"), -defaultStep(this.getAttribute("data-yminus"))); });
+  var eds=document.querySelectorAll("[data-edit-year]");
+  for(var k2=0;k2<eds.length;k2++) eds[k2].addEventListener("click", function(){ openYearModal(this.getAttribute("data-edit-year")); });
+  /* year chart: Dec 2026 .. Nov 2027 monthly avg scores */
+  var cols="";
+  for(var n=0;n<12;n++){
+    var d=new Date(2026, 11+n, 1);
+    var dim=new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+    var sum=0,cnt=0;
+    for(var dd=1; dd<=dim; dd++){ var dt=new Date(d.getFullYear(), d.getMonth(), dd); if(dt<=todayD()){ sum+=dayScore(dateKey(dt)); cnt++; } }
+    var avg = cnt?Math.round(sum/cnt):0;
+    var future = d>todayD();
+    var lbl = d.toLocaleDateString(LOCALES[state.lang],{month:"short"});
+    cols += '<div class="col'+(monthKey(d)===curMk?" today":"")+'"><span class="val">'+(future?"–":avg+"%")+'</span><div class="track"><div class="fillbar '+(future?"grey":(avg===100?"black":""))+'" style="height:'+Math.max(avg,2)+'%"></div></div><span class="day">'+esc(lbl)+'</span></div>';
+  }
+  document.getElementById("year-chart").innerHTML = cols;
+}
+function defaultStep(id){ var g=state.yearGoals.find(function(x){return x.id===id;}); return g?g.step:1; }
+function changeYear(id, delta){
+  var g=state.yearGoals.find(function(x){return x.id===id;}); if(!g) return;
+  var was=g.current>=g.target;
+  g.current=Math.max(0, g.current+delta);
+  if(delta>0){ addXp(10); toast("+10 XP"); } else addXp(-10);
+  if(!was && g.current>=g.target) addXp(50);
+  save(); render();
+}
+
+/* ================= RENDER: CHALLENGES ================= */
+function renderChallenges(){
+  var done = perfectDaysCount();
+  var capped = Math.min(done, 90);
+  document.getElementById("c90-day").textContent = capped;
+  document.getElementById("c90-bar").style.width = (capped/90*100)+"%";
+  var startD = parseKey(state.challenge90Start);
+  document.getElementById("c90-info").textContent =
+    t("startedOn")+" "+startD.toLocaleDateString(LOCALES[state.lang],{day:"numeric",month:"short",year:"numeric"})+
+    " · "+done+" "+t("perfectDays")+" · "+
+    (done>=90 ? t("challengeDone") : (90-capped)+" "+t("daysLeft"));
+
+  var list=document.getElementById("mini-list");
+  if(!state.minis.length){ list.innerHTML='<p class="empty-note">'+esc(t("noMinis"))+'</p>'; }
+  else list.innerHTML = state.minis.map(function(c){
+    var pct=c.target>0?Math.min(100,Math.round(c.current/c.target*100)):0;
+    return '<div style="border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;">'+
+      '<div class="goal-head"><span class="gtitle">'+esc(c.title)+'</span><span style="font-weight:800;color:var(--red);">'+c.current+' / '+c.target+'</span></div>'+
+      '<div class="bar" style="margin:10px 0;"><div class="fill" style="width:'+pct+'%"></div></div>'+
+      (c.current>=c.target?'<span class="complete-tag">✓ '+esc(t("complete"))+'</span>':'')+
+      '<div class="goal-actions">'+
+        '<button type="button" class="btn-red btn-small" data-cplus="'+c.id+'">'+esc(t("markDay"))+'</button>'+
+        '<button type="button" class="btn-ghost btn-small" data-cminus="'+c.id+'">'+esc(t("undoDay"))+'</button>'+
+        '<span class="goal-tools"><button type="button" class="icon-btn" data-edit-chal="'+c.id+'" aria-label="'+esc(t("edit"))+'">✎</button></span>'+
+      '</div></div>';
+  }).join("");
+  var cp=document.querySelectorAll("[data-cplus]");
+  for(var i=0;i<cp.length;i++) cp[i].addEventListener("click", function(){ changeMini(this.getAttribute("data-cplus"),1); });
+  var cm=document.querySelectorAll("[data-cminus]");
+  for(var j=0;j<cm.length;j++) cm[j].addEventListener("click", function(){ changeMini(this.getAttribute("data-cminus"),-1); });
+  var ce=document.querySelectorAll("[data-edit-chal]");
+  for(var k=0;k<ce.length;k++) ce[k].addEventListener("click", function(){ openChallengeModal(this.getAttribute("data-edit-chal")); });
+
+  /* badges */
+  var anyGoalDone=false;
+  Object.keys(state.monthlyGoals).forEach(function(mk){ state.monthlyGoals[mk].forEach(function(g){ if(g.current>=g.target && g.target>0) anyGoalDone=true; }); });
+  var anyChallengeDone = done>=90 || state.minis.some(function(c){ return c.current>=c.target && c.target>0; });
+  var badges=[
+    { icon:"🔥", name:t("bFirst"), desc:t("bFirstD"), un: !!state.everQuest },
+    { icon:"7", name:t("bStreak7"), desc:t("bStreak7D"), un: bestStreak()>=7 },
+    { icon:"30", name:t("bStreak30"), desc:t("bStreak30D"), un: bestStreak()>=30 },
+    { icon:"◎", name:t("bGoal"), desc:t("bGoalD"), un: anyGoalDone },
+    { icon:"♛", name:t("bChamp"), desc:t("bChampD"), un: anyChallengeDone },
+    { icon:"5", name:t("bLevel5"), desc:t("bLevel5D"), un: levelFromXp(state.xp)>=5 }
+  ];
+  document.getElementById("badges-grid").innerHTML = badges.map(function(b){
+    return '<div class="badge '+(b.un?"unlocked":"locked")+'"><div class="bicon"><span style="font-size:'+(b.icon.length>1?"24":"20")+'px;font-weight:800;">'+b.icon+'</span></div>'+
+      '<div class="bname">'+esc(b.name)+'</div><div class="bdesc">'+esc(b.desc)+'</div>'+
+      '<div class="bstate">'+(b.un?esc(t("unlocked")):esc(t("locked")))+'</div></div>';
+  }).join("");
+}
+function changeMini(id, delta){
+  var c=state.minis.find(function(x){return x.id===id;}); if(!c) return;
+  var was=c.current>=c.target;
+  c.current=Math.max(0, Math.min(c.target, c.current+delta));
+  if(delta>0){ addXp(10); toast("+10 XP"); } else addXp(-10);
+  if(!was && c.current>=c.target) addXp(30);
+  save(); render();
+}
+
+/* ================= MODALS ================= */
+var overlay=document.getElementById("overlay");
+var modalSaveCb=null;
+function openModal(title, bodyHtml, onSave, onDelete){
+  document.getElementById("modal-title").textContent=title;
+  document.getElementById("modal-body").innerHTML=bodyHtml;
+  modalSaveCb=onSave;
+  var del=document.getElementById("modal-delete");
+  if(onDelete){ del.style.display="block"; del.onclick=function(){ closeModal(); onDelete(); }; }
+  else del.style.display="none";
+  overlay.classList.add("open");
+}
+function closeModal(){ overlay.classList.remove("open"); modalSaveCb=null; }
+document.getElementById("modal-cancel").addEventListener("click", closeModal);
+document.getElementById("modal-save").addEventListener("click", function(){ if(modalSaveCb){ var r=modalSaveCb(); if(r!==false) closeModal(); } });
+overlay.addEventListener("click", function(e){ if(e.target===overlay) closeModal(); });
+function field(label, id, val, extra){
+  return '<div class="field"><label for="'+id+'">'+esc(label)+'</label><input id="'+id+'" value="'+esc(val||"")+'" '+(extra||"")+'></div>';
+}
+function uid(p){ return p+Date.now().toString(36)+Math.floor(Math.random()*999); }
+
+function openQuestModal(id){
+  var q = id ? state.quests.find(function(x){return x.id===id;}) : null;
+  openModal(q?t("editQuest"):t("newQuest"),
+    field(t("questName"), "f-title", q?itemTitle(q):""),
+    function(){
+      var v=document.getElementById("f-title").value.trim(); if(!v) return false;
+      if(q){ q.title=v; q.titleKey=null; }
+      else state.quests.push({ id:uid("q"), titleKey:null, title:v });
+      save(); render();
+    },
+    q ? function(){
+      state.quests = state.quests.filter(function(x){return x.id!==q.id;});
+      save(); render();
+    } : null);
+}
+function openGoalModal(id){
+  var goals=goalsForMonth(state.viewMonth);
+  var g = id ? goals.find(function(x){return x.id===id;}) : null;
+  var typeOpts = ["count","money","habit"].map(function(ty){
+    var lbl = ty==="count"?t("typeCount"):ty==="money"?t("typeMoney"):t("typeHabit");
+    return '<option value="'+ty+'"'+(g&&g.type===ty?" selected":"")+'>'+esc(lbl)+'</option>';
+  }).join("");
+  openModal(g?t("editGoal"):t("newGoal"),
+    field(t("goalTitleF"), "f-title", g?itemTitle(g):"")+
+    '<div class="field"><label for="f-type">'+esc(t("goalType"))+'</label><select id="f-type">'+typeOpts+'</select></div>'+
+    field(t("targetF"), "f-target", g?g.target:10, 'type="number" min="1" step="any"')+
+    field(t("unitF"), "f-unit", g?g.unit:"", 'placeholder="'+esc(t("unitPh"))+'"'),
+    function(){
+      var v=document.getElementById("f-title").value.trim(); if(!v) return false;
+      var tg=parseFloat(document.getElementById("f-target").value); if(!tg||tg<=0) return false;
+      var ty=document.getElementById("f-type").value;
+      var un=document.getElementById("f-unit").value.trim();
+      if(g){ g.title=v; g.titleKey=null; g.type=ty; g.target=tg; g.unit=un; if(g.current>g.target) g.current=g.target; }
+      else goals.push({ id:uid("mg"), titleKey:null, title:v, type:ty, target:tg, current:0, unit:un });
+      save(); render();
+    },
+    g ? function(){ state.monthlyGoals[state.viewMonth]=goals.filter(function(x){return x.id!==g.id;}); save(); render(); } : null);
+}
+function openYearModal(id){
+  var g=state.yearGoals.find(function(x){return x.id===id;}); if(!g) return;
+  openModal(t("editGoal"),
+    field(t("goalTitleF"), "f-title", itemTitle(g))+
+    field(t("targetF"), "f-target", g.target, 'type="number" min="1" step="any"')+
+    field(t("thisMonth"), "f-mt", t(g.mtKey)),
+    function(){
+      var v=document.getElementById("f-title").value.trim(); if(!v) return false;
+      var tg=parseFloat(document.getElementById("f-target").value); if(!tg||tg<=0) return false;
+      g.title=v; g.titleKey=null; g.target=tg;
+      var mt=document.getElementById("f-mt").value.trim(); if(mt){ g.mtText=mt; g.mtKey=null; }
+      save(); render();
+    }, null);
+}
+function openChallengeModal(id){
+  var c = id ? state.minis.find(function(x){return x.id===id;}) : null;
+  openModal(c?t("editChallenge"):t("newChallenge"),
+    field(t("challengeName"), "f-title", c?c.title:"")+
+    field(t("targetDaysF"), "f-target", c?c.target:30, 'type="number" min="1" step="1"'),
+    function(){
+      var v=document.getElementById("f-title").value.trim(); if(!v) return false;
+      var tg=parseInt(document.getElementById("f-target").value,10); if(!tg||tg<=0) return false;
+      if(c){ c.title=v; c.target=tg; if(c.current>c.target) c.current=c.target; }
+      else state.minis.push({ id:uid("mc"), title:v, target:tg, current:0 });
+      save(); render();
+    },
+    c ? function(){ state.minis=state.minis.filter(function(x){return x.id!==c.id;}); save(); render(); } : null);
+}
+
+/* ================= LEVEL UP ================= */
+function showLevelUp(lvl){
+  document.getElementById("lu-num").textContent=lvl;
+  document.getElementById("levelup-overlay").classList.add("open");
+  runConfetti();
+}
+document.getElementById("lu-close").addEventListener("click", function(){
+  document.getElementById("levelup-overlay").classList.remove("open");
+  document.getElementById("confetti").style.display="none";
+});
+function runConfetti(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var cv=document.getElementById("confetti"); var ctx=cv.getContext("2d");
+  cv.width=window.innerWidth; cv.height=window.innerHeight; cv.style.display="block";
+  var parts=[], colors=["#e10600","#ffffff","#e10600","#ffffff"];
+  for(var i=0;i<90;i++) parts.push({ x:Math.random()*cv.width, y:-20-Math.random()*cv.height*0.4, w:6+Math.random()*7, h:8+Math.random()*8, vy:2+Math.random()*3.4, vx:-1+Math.random()*2, r:Math.random()*Math.PI, vr:-0.1+Math.random()*0.2, c:colors[i%colors.length] });
+  var start=Date.now();
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); });
+    if(Date.now()-start<2600) requestAnimationFrame(frame);
+    else { cv.style.display="none"; ctx.clearRect(0,0,cv.width,cv.height); }
+  })();
+}
+
+/* ================= I18N APPLY ================= */
+function applyI18n(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang==="ar" ? "rtl" : "ltr";
+  var els=document.querySelectorAll("[data-i18n]");
+  for(var i=0;i<els.length;i++){ els[i].textContent = t(els[i].getAttribute("data-i18n")); }
+  var lb=document.querySelectorAll("[data-lang]");
+  for(var j=0;j<lb.length;j++) lb[j].classList.toggle("active", lb[j].getAttribute("data-lang")===state.lang);
+  /* yearly goal monthly-target text override */
+  state.yearGoals.forEach(function(g){ if(g.mtText){ /* handled in render via mtKey fallback below */ } });
+}
+var _origItemTitle = itemTitle;
+
+/* ================= EXPORT / IMPORT ================= */
+document.getElementById("btn-export").addEventListener("click", function(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="flame-backup-"+dateKey(todayD())+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+});
+document.getElementById("btn-import").addEventListener("click", function(){ document.getElementById("file-import").click(); });
+document.getElementById("file-import").addEventListener("change", function(){
+  var f=this.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(r.result);
+      if(!data || !data.quests || typeof data.xp!=="number") throw new Error("bad");
+      state=data; save(); applyI18n(); render(); toast(t("importOk"));
+    }catch(e){ toast(t("importBad")); }
+  };
+  r.readAsText(f); this.value="";
+});
+
+/* ================= WIRING ================= */
+var langBtns=document.querySelectorAll("[data-lang]");
+for(var li=0; li<langBtns.length; li++) langBtns[li].addEventListener("click", function(){
+  state.lang=this.getAttribute("data-lang"); save(); applyI18n(); render();
+});
+document.getElementById("btn-add-quest").addEventListener("click", function(){ openQuestModal(null); });
+document.getElementById("btn-add-goal").addEventListener("click", function(){ openGoalModal(null); });
+document.getElementById("btn-add-challenge").addEventListener("click", function(){ openChallengeModal(null); });
+document.getElementById("m-prev").addEventListener("click", function(){
+  var p=state.viewMonth.split("-"); var d=new Date(+p[0], +p[1]-2, 1); state.viewMonth=monthKey(d); save(); render();
+});
+document.getElementById("m-next").addEventListener("click", function(){
+  var p=state.viewMonth.split("-"); var d=new Date(+p[0], +p[1], 1);
+  if(monthKey(d)<=monthKey(todayD())){ state.viewMonth=monthKey(d); save(); render(); }
+});
+
+/* yearly goal mt text: patch itemTitle usage for mtKey */
+function mtText(g){ return g.mtText ? g.mtText : t(g.mtKey); }
+
+function render(){
+  applyI18n();
+  buildNav();
+  var screens=document.querySelectorAll(".screen");
+  for(var i=0;i<screens.length;i++) screens[i].classList.toggle("active", screens[i].id==="screen-"+state.screen);
+  renderToday(); renderWeek(); renderMonth(); renderYear(); renderChallenges();
+}
+/* patch: use mtText in year render */
+var _renderYear = renderYear;
+renderYear = function(){
+  _renderYear();
+  /* replace mt cell text where custom text exists — renderYear already uses t(mtKey); fix by re-writing lists */
+  var cards=document.querySelectorAll("#year-goals .mtargets li:last-child span:last-child");
+  state.yearGoals.forEach(function(g,i){ if(g.mtText && cards[i]) cards[i].textContent=g.mtText; });
+};
+save();
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
