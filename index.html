@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Flame — الشعلة</title>
 <style>
   :root{
@@ -241,6 +244,23 @@
   }
   .month-nav button:disabled{ opacity:.35; }
 
+  .cat-head{ display:flex; align-items:center; gap:10px; margin:18px 0 10px; }
+  .cat-head h3{ color:#fff; font-size:17px; margin:0; flex:1; }
+  .cat-head button{ background:#fff; color:#000; border:0; border-radius:8px; font-weight:800; font-size:12px; padding:8px 11px; min-height:36px; }
+  .kind-tag{ font-size:11px; font-weight:800; border-radius:999px; padding:3px 9px; letter-spacing:.3px; }
+  .kind-action{ background:#e10600; color:#fff; }
+  .kind-result{ background:#111; color:#fff; }
+  .pace-line{ font-size:13px; font-weight:700; margin-top:8px; color:var(--muted); }
+  .pace-line strong{ color:#111; }
+  .analysis-list{ list-style:none; margin:0; padding:0; font-size:14px; }
+  .analysis-list li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); }
+  .analysis-list li:last-child{ border-bottom:0; }
+  .analysis-list .k{ color:var(--muted); font-weight:700; }
+  .analysis-list .v{ font-weight:800; text-align:end; }
+  .advice-box{ background:#000; color:#fff; border-radius:10px; padding:14px; margin-top:12px; font-size:14px; line-height:1.5; }
+  .advice-box .a-lbl{ color:#ff6b66; font-weight:800; font-size:11px; letter-spacing:.6px; text-transform:uppercase; display:block; margin-bottom:5px; }
+  .month-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .btn-white{ background:#fff; color:#000; border:0; border-radius:10px; font-weight:800; font-size:13px; padding:11px 14px; min-height:44px; }
   .year-goal .ytitle{ font-size:17px; }
   .mtargets{ margin:12px 0 0; padding:0; list-style:none; font-size:13px; }
   .mtargets li{ display:flex; justify-content:space-between; gap:10px; padding:7px 0; border-bottom:1px dashed var(--line); }
@@ -307,13 +327,6 @@
     .bar > .fill, .chart .col .fillbar, .toast{ transition:none; }
   }
 </style>
-<meta name="theme-color" content="#000000">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Flame">
 </head>
 <body>
 
@@ -386,6 +399,8 @@
         </div>
       </div>
 
+      <div class="card" id="today-focus"></div>
+
       <div class="card">
         <h2 data-i18n="dailyQuests">Daily Quests</h2>
         <p class="sub" data-i18n="questsHint">Tap a quest to complete it. Each quest earns +10 XP.</p>
@@ -409,6 +424,7 @@
         <div class="chart" id="week-chart"></div>
         <p class="chart-legend" data-i18n="weekLegend">Black bar = perfect day (100%). Grey = day not played yet.</p>
       </div>
+      <div class="card" id="week-analysis"></div>
     </section>
 
     <!-- ============ MONTH ============ -->
@@ -420,14 +436,19 @@
         <div class="mname" id="m-name"></div>
         <button type="button" id="m-next" aria-label="Next month">›</button>
       </div>
+      <div class="card" id="month-exec-card"></div>
+      <div class="month-actions">
+        <button type="button" class="btn-red" id="btn-add-cat">＋ <span data-i18n="addCategory">Add category</span></button>
+        <button type="button" class="btn-white" id="btn-copy-last">⧉ <span data-i18n="copyLast">Copy goals from last month</span></button>
+      </div>
       <div id="month-goals"></div>
-      <button type="button" class="btn-red" id="btn-add-goal" style="margin-bottom:14px;">＋ <span data-i18n="addGoal">Add monthly goal</span></button>
       <div class="card">
         <h2 data-i18n="monthChartTitle">Month chart — daily scores</h2>
         <p class="sub"><span data-i18n="monthAvg">Month average</span>: <strong id="mo-avg" style="color:var(--red)">0%</strong></p>
         <div class="chart month-chart" id="month-chart"></div>
         <p class="chart-legend" data-i18n="monthLegend">One bar per day of the month. Height = that day's score.</p>
       </div>
+      <div class="card" id="month-analysis"></div>
     </section>
 
     <!-- ============ YEAR ============ -->
@@ -435,11 +456,13 @@
       <h2 class="screen-title" data-i18n="yearTitle">Year Goals</h2>
       <p class="screen-sub" data-i18n="yearSub">December 2026 → December 2027. One year, four big goals.</p>
       <div id="year-goals"></div>
+      <button type="button" class="btn-red" id="btn-add-year" style="margin-bottom:14px;">＋ <span data-i18n="addYearGoal">Add year goal</span></button>
       <div class="card">
         <h2 data-i18n="yearChartTitle">Year chart — monthly averages</h2>
         <p class="sub" data-i18n="yearChartSub">Your average daily score for each month of the year.</p>
         <div class="chart" id="year-chart"></div>
       </div>
+      <div class="card" id="year-analysis"></div>
     </section>
 
     <!-- ============ CHALLENGES ============ -->
@@ -554,7 +577,23 @@ en:{
   bGoal:"Goal Crusher", bGoalD:"Complete a monthly goal",
   bChamp:"Champion", bChampD:"Finish a challenge",
   bLevel5:"Level 5", bLevel5D:"Reach Level 5",
-  todayWord:"Today"
+  todayWord:"Today",
+  addCategory:"Add category", copyLast:"Copy goals from last month", newCategory:"New category", editCategory:"Edit category", catName:"Category name",
+  addGoalIn:"Add goal", kindAction:"Action — scored", kindResult:"Result — monitored only", goalKind:"Goal kind",
+  measure:"Measure", measYesNo:"Yes / No (days done)", measCount:"Count", measValue:"Value",
+  execution:"Execution", shouldBe:"You should be at", youAre:"You are at", monthExecSub:"Only Action goals count toward the execution score. Result goals are monitored only.",
+  analysis:"Analysis", strongestDay:"Strongest day", weakestDay:"Weakest day", timeWaster:"What wasted your time", mostMissed:"most missed",
+  advice:"One advice for the next stage", noDataYet:"No data yet — complete your checklist to unlock the analysis.",
+  advStart:"Start small: complete your full checklist today to create your first data point.",
+  advFocusMissed:"Focus next on \"{item}\" — it is your most missed item. Put it first in your day, before anything else.",
+  advKeep:"You are progressing well. Keep the same system and protect your strongest routine — do not add new goals yet.",
+  advRecover:"Your execution dropped. Shrink tomorrow to only your checklist — no extras — until you hit 100% once.",
+  advSteady:"You are moving, but not steady. Pick your weakest day pattern and fix that one day first.",
+  watchToday:"Watch today", watchSub:"Based on the last 7 days — the item you miss most.",
+  noMissYet:"Nothing missed yet this week. Keep the flame alive.",
+  timesMissed:"missed {n}×", generalCat:"General", copiedOk:"Goals copied from last month.", noLastMonth:"No goals found in last month to copy.",
+  addYearGoal:"Add year goal", newYearGoal:"New year goal", editYearGoal:"Edit year goal", goalSubF:"Subtitle / note", unitF2:"Unit",
+  progress:"Progress", daysDone:"days"
 },
 fr:{
   export:"Exporter", import:"Importer", level:"Niveau", totalXp:"XP total", streakDays:"Jours de suite",
@@ -604,7 +643,23 @@ fr:{
   bGoal:"Écrase-objectifs", bGoalD:"Termine un objectif mensuel",
   bChamp:"Champion", bChampD:"Termine un défi",
   bLevel5:"Niveau 5", bLevel5D:"Atteins le niveau 5",
-  todayWord:"Aujourd'hui"
+  todayWord:"Aujourd'hui",
+  addCategory:"Ajouter une catégorie", copyLast:"Copier les objectifs du mois dernier", newCategory:"Nouvelle catégorie", editCategory:"Modifier la catégorie", catName:"Nom de la catégorie",
+  addGoalIn:"Ajouter un objectif", kindAction:"Action — noté", kindResult:"Résultat — suivi seulement", goalKind:"Type d'objectif",
+  measure:"Mesure", measYesNo:"Oui / Non (jours faits)", measCount:"Nombre", measValue:"Valeur",
+  execution:"Exécution", shouldBe:"Tu devrais être à", youAre:"Tu es à", monthExecSub:"Seuls les objectifs Action comptent dans le score. Les objectifs Résultat sont seulement suivis.",
+  analysis:"Analyse", strongestDay:"Jour le plus fort", weakestDay:"Jour le plus faible", timeWaster:"Ce qui t'a fait perdre du temps", mostMissed:"le plus manqué",
+  advice:"Un conseil pour la prochaine étape", noDataYet:"Pas encore de données — complète ta checklist pour débloquer l'analyse.",
+  advStart:"Commence petit : complète toute ta checklist aujourd'hui pour créer ton premier point de données.",
+  advFocusMissed:"Concentre-toi ensuite sur « {item} » — c'est l'élément le plus manqué. Mets-le en premier dans ta journée.",
+  advKeep:"Tu progresses bien. Garde le même système et protège ta routine la plus forte — n'ajoute pas de nouveaux objectifs.",
+  advRecover:"Ton exécution a chuté. Réduis demain à ta seule checklist — rien d'autre — jusqu'à un 100 %.",
+  advSteady:"Tu avances, mais sans régularité. Choisis ton jour le plus faible et corrige d'abord ce jour-là.",
+  watchToday:"À surveiller aujourd'hui", watchSub:"D'après les 7 derniers jours — l'élément que tu manques le plus.",
+  noMissYet:"Rien de manqué cette semaine. Garde la flamme allumée.",
+  timesMissed:"manqué {n}×", generalCat:"Général", copiedOk:"Objectifs copiés du mois dernier.", noLastMonth:"Aucun objectif trouvé le mois dernier.",
+  addYearGoal:"Ajouter un objectif annuel", newYearGoal:"Nouvel objectif annuel", editYearGoal:"Modifier l'objectif annuel", goalSubF:"Sous-titre / note", unitF2:"Unité",
+  progress:"Progression", daysDone:"jours"
 },
 ar:{
   export:"تصدير", import:"استيراد", level:"المستوى", totalXp:"مجموع XP", streakDays:"أيام متتالية",
@@ -654,7 +709,23 @@ ar:{
   bGoal:"محطم الأهداف", bGoalD:"كمل هدف شهري",
   bChamp:"بطل", bChampD:"سالي شي تحدي",
   bLevel5:"المستوى 5", bLevel5D:"وصل للمستوى 5",
-  todayWord:"اليوم"
+  todayWord:"اليوم",
+  addCategory:"زيد Category", copyLast:"انسخ أهداف الشهر اللي فات", newCategory:"Category جديدة", editCategory:"عدّل Category", catName:"اسم Category",
+  addGoalIn:"زيد هدف", kindAction:"Action — كيدخل في النتيجة", kindResult:"Result — غير للمراقبة", goalKind:"نوع الهدف",
+  measure:"القياس", measYesNo:"Yes/No (أيام تكملات)", measCount:"Count (عدد)", measValue:"Value (قيمة)",
+  execution:"نسبة التنفيذ", shouldBe:"خاصك تكون في", youAre:"نتا في", monthExecSub:"غير أهداف Action كيدخلو في النتيجة. أهداف Result غير للمراقبة، ما كيتحسبوش.",
+  analysis:"التحليل", strongestDay:"أقوى نهار", weakestDay:"أضعف نهار", timeWaster:"شنو ضيّع ليك الوقت", mostMissed:"الأكثر تضياعا",
+  advice:"نصيحة وحدة للمرحلة الجاية", noDataYet:"مازال ما كاينة بيانات — كمل الـ Checklist باش يتحل التحليل.",
+  advStart:"بدا صغير: كمل الـ Checklist كاملة اليوم باش تخلق أول نقطة بيانات.",
+  advFocusMissed:"ركز الجاي على «{item}» — هو الأكثر تضياعا عندك. حطو هو الأول في نهارك، قبل كلشي.",
+  advKeep:"نتا غادي مزيان وكتقدم. بقى بنفس النظام وحمي أقوى روتين عندك — ما تزيدش أهداف جداد دابا.",
+  advRecover:"التنفيذ ديالك هبط. صغّر غدا غير للـ Checklist — بلا إضافات — حتى تدير 100% مرة وحدة.",
+  advSteady:"نتا كتحرك ولكن ماشي بثبات. اختار أضعف نهار عندك وصلحو هو الأول.",
+  watchToday:"رد البال اليوم", watchSub:"من آخر 7 أيام — الحاجة اللي كتضيعها بزاف.",
+  noMissYet:"حتى حاجة ما ضاعت هاد الأسبوع. خلي الشعلة شاعلة.",
+  timesMissed:"ضاعت {n} مرة", generalCat:"عام", copiedOk:"تنسخو أهداف الشهر اللي فات.", noLastMonth:"ما لقينا حتى أهداف في الشهر اللي فات للنسخ.",
+  addYearGoal:"زيد هدف السنة", newYearGoal:"هدف سنة جديد", editYearGoal:"عدّل هدف السنة", goalSubF:"عنوان فرعي / ملاحظة", unitF2:"الوحدة",
+  progress:"التقدم", daysDone:"يوم"
 }};
 var LOCALES = { en:"en-GB", fr:"fr-FR", ar:"ar-MA" };
 
@@ -689,7 +760,8 @@ function defaultState(){
     ],
     days:{},          /* dateKey -> array of completed quest ids */
     xpByDate:{},      /* dateKey -> xp earned that date */
-    monthlyGoals:{},  /* monthKey -> [goals] */
+    monthlyGoals:{},  /* legacy monthKey -> [goals] */
+    monthCats:{},  /* monthKey -> [{id,name,goals:[{id,title,kind,measure,target,current,unit}]}] */
     yearGoals:[
       { id:"yg1", titleKey:"yg1", subKey:"yg1sub", unitKey:"unitIncome", mtKey:"mtYg1", target:1000, current:0, step:10 },
       { id:"yg2", titleKey:"yg2", subKey:"yg2sub", unitKey:"unitSales", mtKey:"mtYg2", target:400, current:0, step:10 },
@@ -709,6 +781,22 @@ try{
   state = raw ? JSON.parse(raw) : defaultState();
   if(!state || !state.quests) state = defaultState();
 }catch(e){ state = defaultState(); }
+
+function migrateCats(){
+  if(!state.monthCats) state.monthCats={};
+  if(!state.monthlyGoals) state.monthlyGoals={};
+  Object.keys(state.monthlyGoals).forEach(function(mk){
+    if(state.monthCats[mk]) return;
+    var goals=(state.monthlyGoals[mk]||[]).map(function(g){
+      return { id:g.id, title:g.title||"", titleKey:g.titleKey||null, kind:"action", measure: g.type==="money"?"value":(g.type==="count"?"count":"yesno"), target:g.target||1, current:g.current||0, unit:g.unit||"" };
+    });
+    state.monthCats[mk]=[{ id:"cat-"+mk, name:"", nameKey:"generalCat", goals:goals }];
+  });
+  var cmk=monthKey(todayD());
+  if(!state.monthCats[cmk]){
+    state.monthCats[cmk]=[{ id:"cat-"+cmk, name:"", nameKey:"generalCat", goals: defaultMonthlyGoals().map(function(g){ return { id:g.id, title:g.title||"", titleKey:g.titleKey||null, kind:"action", measure: g.type==="money"?"value":(g.type==="count"?"count":"yesno"), target:g.target, current:0, unit:g.unit||"" }; }) }];
+  }
+}
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function t(k){ var d=I18N[state.lang]||I18N.en; return d[k] || I18N.en[k] || k; }
 function itemTitle(it){ return it.titleKey ? t(it.titleKey) : (it.title||""); }
@@ -827,6 +915,17 @@ function renderToday(){
   for(var i=0;i<qs.length;i++) qs[i].addEventListener("click", function(){ toggleQuest(this.getAttribute("data-quest")); });
   var es = document.querySelectorAll("[data-edit-quest]");
   for(var j=0;j<es.length;j++) es[j].addEventListener("click", function(){ openQuestModal(this.getAttribute("data-edit-quest")); });
+  /* today focus */
+  (function(){
+    var el=document.getElementById("today-focus"); if(!el) return;
+    var s7=new Date(todayD()); s7.setDate(s7.getDate()-6);
+    var st=rangeStats(s7, todayD());
+    if(!st || !st.hasData || !st.missedItem || st.missedCount===0){
+      el.innerHTML='<h2>'+esc(t("watchToday"))+'</h2><p class="sub">'+esc(t("watchSub"))+'</p><p style="font-weight:700;margin:0;">'+esc(t("noMissYet"))+'</p>';
+    } else {
+      el.innerHTML='<h2>'+esc(t("watchToday"))+'</h2><p class="sub">'+esc(t("watchSub"))+'</p><p style="font-weight:800;font-size:16px;margin:0;">'+esc(itemTitle(st.missedItem))+'</p><p class="sub" style="margin-top:6px;">'+esc(t("timesMissed").replace("{n}", st.missedCount))+' · '+esc(t("execution"))+': '+st.exec+'%</p>';
+    }
+  })();
 }
 function toggleQuest(id){
   var tk = dateKey(todayD());
@@ -835,6 +934,46 @@ function toggleQuest(id){
   if(idx>=0){ done.splice(idx,1); addXp(-10, tk); }
   else { done.push(id); addXp(10, tk); state.everQuest=true; toast("+10 XP"); }
   state.days[tk]=done; save(); render();
+}
+
+
+/* ================= ANALYSIS ================= */
+function rangeStats(startD, endD){
+  var days=[]; var d=new Date(startD);
+  while(d<=endD){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+  if(!days.length) return null;
+  var scores=days.map(function(dd){ return dayScore(dateKey(dd)); });
+  var exec = Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length);
+  var maxI=0,minI=0;
+  scores.forEach(function(v,i){ if(v>scores[maxI]) maxI=i; if(v<scores[minI]) minI=i; });
+  var missed={};
+  state.quests.forEach(function(q){ missed[q.id]=0; });
+  days.forEach(function(dd){ var done=state.days[dateKey(dd)]||[]; state.quests.forEach(function(q){ if(done.indexOf(q.id)<0) missed[q.id]++; }); });
+  var worst=null, worstN=-1;
+  state.quests.forEach(function(q){ if(missed[q.id]>worstN){ worstN=missed[q.id]; worst=q; } });
+  var hasData = Object.keys(state.days).some(function(k){ var kd=parseKey(k); return kd>=startD && kd<=endD; });
+  return { days:days, scores:scores, exec:exec, bestDay:days[maxI], bestVal:scores[maxI], worstDay:days[minI], worstVal:scores[minI], missedItem:worst, missedCount:worstN, totalDays:days.length, hasData:hasData };
+}
+function adviceFor(st){
+  if(!st || !st.hasData || st.totalDays===0) return t("advStart");
+  if(st.missedItem && st.missedCount>0 && st.exec<85) return t("advFocusMissed").replace("{item}", itemTitle(st.missedItem));
+  if(st.exec>=85) return t("advKeep");
+  if(st.exec<40) return t("advRecover");
+  return t("advSteady");
+}
+function fmtDayShort(d){ try{ return d.toLocaleDateString(LOCALES[state.lang],{weekday:"short", day:"numeric", month:"short"}); }catch(e){ return d.toDateString(); } }
+function analysisHtml(startD, endD){
+  var st=rangeStats(startD, endD);
+  if(!st || !st.hasData) return '<h2>'+esc(t("analysis"))+'</h2><p class="empty-note">'+esc(t("noDataYet"))+'</p><div class="advice-box"><span class="a-lbl">'+esc(t("advice"))+'</span>'+esc(t("advStart"))+'</div>';
+  var waster = st.missedItem ? esc(itemTitle(st.missedItem))+' · '+esc(t("timesMissed").replace("{n}", st.missedCount)) : "—";
+  return '<h2>'+esc(t("analysis"))+'</h2>'+
+    '<ul class="analysis-list">'+
+    '<li><span class="k">'+esc(t("execution"))+'</span><span class="v" style="color:var(--red)">'+st.exec+'%</span></li>'+
+    '<li><span class="k">'+esc(t("strongestDay"))+'</span><span class="v">'+esc(fmtDayShort(st.bestDay))+' · '+st.bestVal+'%</span></li>'+
+    '<li><span class="k">'+esc(t("weakestDay"))+'</span><span class="v">'+esc(fmtDayShort(st.worstDay))+' · '+st.worstVal+'%</span></li>'+
+    '<li><span class="k">'+esc(t("timeWaster"))+'</span><span class="v">'+waster+'</span></li>'+
+    '</ul>'+
+    '<div class="advice-box"><span class="a-lbl">'+esc(t("advice"))+'</span>'+esc(adviceFor(st))+'</div>';
 }
 
 /* ================= RENDER: WEEK ================= */
@@ -866,87 +1005,129 @@ function renderWeek(){
       '<div class="track"><div class="fillbar '+cls+'" style="height:'+Math.max(scores[i],2)+'%"></div></div>'+
       '<span class="day">'+esc(dayName)+'</span></div>';
   }).join("");
+  var wEnd=new Date(start); wEnd.setDate(wEnd.getDate()+6); if(wEnd>todayD()) wEnd=todayD();
+  document.getElementById("week-analysis").innerHTML = analysisHtml(start, wEnd);
 }
 
 /* ================= RENDER: MONTH ================= */
-function goalsForMonth(mk){
-  if(!state.monthlyGoals[mk]){ state.monthlyGoals[mk] = defaultMonthlyGoals(); }
-  return state.monthlyGoals[mk];
+function catsForMonth(mk){
+  migrateCats();
+  if(!state.monthCats[mk]) state.monthCats[mk]=[];
+  return state.monthCats[mk];
 }
+function allMonthGoals(mk){ var out=[]; catsForMonth(mk).forEach(function(c){ c.goals.forEach(function(g){ out.push(g); }); }); return out; }
+function goalsForMonth(mk){ return allMonthGoals(mk); }
 function paceOf(goal, mk){
-  var p=mk.split("-"); var y=+p[0], m=+p[1]-1;
+  var pp=mk.split("-"); var y=+pp[0], m=+pp[1]-1;
   var dim = new Date(y, m+1, 0).getDate();
-  var elapsed;
-  var curMk = monthKey(todayD());
+  var elapsed; var curMk = monthKey(todayD());
   if(mk===curMk) elapsed = todayD().getDate();
   else if(mk<curMk) elapsed = dim; else elapsed = 0;
   var expected = goal.target * (elapsed/dim);
   if(goal.current>=goal.target) return "complete";
+  if(elapsed===0) return "on";
   if(goal.current>=expected*1.05) return "ahead";
   if(goal.current>=expected*0.85) return "on";
   return "behind";
 }
+function paceInfo(goal, mk){
+  var pp=mk.split("-"); var y=+pp[0], m=+pp[1]-1;
+  var dim=new Date(y,m+1,0).getDate(); var curMk=monthKey(todayD());
+  var elapsed = mk===curMk ? todayD().getDate() : (mk<curMk?dim:0);
+  var should = Math.round(elapsed/dim*100);
+  var actual = goal.target>0?Math.min(100,Math.round(goal.current/goal.target*100)):0;
+  return {should:should, actual:actual};
+}
+function monthExecution(mk){
+  var goals=allMonthGoals(mk).filter(function(g){return g.kind!=="result";});
+  if(!goals.length) return null;
+  var sum=0; goals.forEach(function(g){ sum+= g.target>0?Math.min(1,g.current/g.target):0; });
+  return Math.round(sum/goals.length*100);
+}
 function renderMonth(){
-  var p=state.viewMonth.split("-"); var y=+p[0], m=+p[1]-1;
+  var pp=state.viewMonth.split("-"); var y=+pp[0], m=+pp[1]-1;
   document.getElementById("m-name").textContent = fmtMonth(y,m);
   document.getElementById("m-next").disabled = state.viewMonth >= monthKey(todayD());
-  var goals = goalsForMonth(state.viewMonth);
+  var cats = catsForMonth(state.viewMonth);
+  var exec = monthExecution(state.viewMonth);
+  var dim=new Date(y,m+1,0).getDate(); var curMk=monthKey(todayD());
+  var elapsed = state.viewMonth===curMk ? todayD().getDate() : (state.viewMonth<curMk?dim:0);
+  var shouldPct = Math.round(elapsed/dim*100);
+  var execPace = "on";
+  if(exec!==null && elapsed>0){
+    if(exec>=shouldPct*1.05) execPace="ahead";
+    else if(exec>=shouldPct*0.85) execPace="on";
+    else execPace="behind";
+  }
+  var execPaceLbl = execPace==="ahead" ? t("ahead") : execPace==="behind" ? t("behind") : t("onPace");
+  document.getElementById("month-exec-card").innerHTML =
+    '<h2>'+esc(t("execution"))+' — '+esc(fmtMonth(y,m))+'</h2>'+
+    '<p class="sub">'+esc(t("monthExecSub"))+'</p>'+
+    '<div class="goal-nums"><span>'+esc(t("shouldBe"))+' <strong>'+shouldPct+'%</strong> · '+esc(t("youAre"))+' <strong style="color:var(--red)">'+(exec===null?"—":exec+"%")+'</strong></span>'+
+    '<span class="pace '+execPace+'">'+esc(execPaceLbl)+'</span></div>'+
+    '<div class="bar thick"><div class="fill" style="width:'+(exec||0)+'%"></div></div>';
   var wrap = document.getElementById("month-goals");
-  if(!goals.length){ wrap.innerHTML = '<div class="card"><p class="empty-note">'+esc(t("noMinis"))+'</p></div>'; }
-  else wrap.innerHTML = goals.map(function(g){
-    var pct = g.target>0 ? Math.min(100, Math.round(g.current/g.target*100)) : 0;
-    var pace = paceOf(g, state.viewMonth);
-    var paceLbl = pace==="complete" ? t("complete") : pace==="ahead" ? t("ahead") : pace==="behind" ? t("behind") : t("onPace");
-    var actions="";
-    if(g.type==="count" || g.type==="habit"){
-      actions = '<button type="button" class="btn-red btn-small" data-gplus="'+g.id+'">+1</button>'+
-                '<button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−1</button>';
-    } else {
-      actions = '<input type="number" min="0" step="any" placeholder="'+esc(t("amountPh"))+'" id="amt-'+g.id+'">'+
-                '<button type="button" class="btn-red btn-small" data-gadd="'+g.id+'">'+esc(t("addAmount"))+'</button>'+
-                '<button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−</button>';
-    }
-    return '<div class="card">'+
-      '<div class="goal-head"><span class="gtitle">'+esc(itemTitle(g))+'</span><span class="pace '+pace+'">'+esc(paceLbl)+'</span></div>'+
-      '<div class="goal-nums"><span>'+g.current+' / '+g.target+(g.unit?' '+esc(g.unit):'')+'</span><span class="pct">'+pct+'%</span></div>'+
-      '<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'+
-      (pace==="complete" ? '<span class="complete-tag">✓ '+esc(t("complete"))+'</span>' : '')+
-      '<div class="goal-actions">'+actions+
-        '<span class="goal-tools"><button type="button" class="icon-btn" data-edit-goal="'+g.id+'" aria-label="'+esc(t("edit"))+'">✎</button></span>'+
-      '</div></div>';
-  }).join("");
+  if(!cats.length || allMonthGoals(state.viewMonth).length===0 && cats.every(function(c){return !c.goals.length;})){
+    if(!cats.length) wrap.innerHTML = '<div class="card"><p class="empty-note">'+esc(t("noMinis"))+'</p></div>';
+  }
+  var html="";
+  cats.forEach(function(cat){
+    var catName = cat.nameKey ? t(cat.nameKey) : (cat.name||"");
+    html += '<div class="cat-head"><h3>'+esc(catName)+'</h3><button type="button" data-edit-cat="'+cat.id+'">'+esc(t("edit"))+'</button></div>';
+    if(!cat.goals.length) html += '<div class="card"><p class="empty-note">'+esc(t("noDataYet"))+'</p></div>';
+    cat.goals.forEach(function(g){
+      var pct = g.target>0 ? Math.min(100, Math.round(g.current/g.target*100)) : 0;
+      var pace = paceOf(g, state.viewMonth);
+      var paceLbl = pace==="complete" ? t("complete") : pace==="ahead" ? t("ahead") : pace==="behind" ? t("behind") : t("onPace");
+      var pi = paceInfo(g, state.viewMonth);
+      var isResult = g.kind==="result";
+      var actions="";
+      if(g.measure==="yesno" || g.measure==="count"){
+        actions = '<button type="button" class="btn-red btn-small" data-gplus="'+g.id+'">+1</button><button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−1</button>';
+      } else {
+        actions = '<input type="number" min="0" step="any" placeholder="'+esc(t("amountPh"))+'" id="amt-'+g.id+'"><button type="button" class="btn-red btn-small" data-gadd="'+g.id+'">'+esc(t("addAmount"))+'</button><button type="button" class="btn-ghost btn-small" data-gminus="'+g.id+'">−</button>';
+      }
+      html += '<div class="card">'+
+        '<div class="goal-head"><span class="gtitle">'+esc(itemTitle(g))+'</span><span class="kind-tag '+(isResult?"kind-result":"kind-action")+'">'+esc(isResult?t("kindResult"):t("kindAction"))+'</span><span class="pace '+pace+'">'+esc(paceLbl)+'</span></div>'+
+        '<div class="goal-nums"><span>'+g.current+' / '+g.target+(g.unit?' '+esc(g.unit):'')+'</span><span class="pct">'+pct+'%</span></div>'+
+        '<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'+
+        '<div class="pace-line">'+esc(t("shouldBe"))+' <strong>'+pi.should+'%</strong> · '+esc(t("youAre"))+' <strong>'+pi.actual+'%</strong> — '+esc(paceLbl)+'</div>'+
+        (pace==="complete" ? '<span class="complete-tag">✓ '+esc(t("complete"))+'</span>' : '')+
+        '<div class="goal-actions">'+actions+'<span class="goal-tools"><button type="button" class="icon-btn" data-edit-goal="'+g.id+'" data-cat="'+cat.id+'" aria-label="'+esc(t("edit"))+'">✎</button></span></div></div>';
+    });
+    html += '<button type="button" class="btn-white" data-add-goal-cat="'+cat.id+'" style="margin-bottom:6px;">＋ '+esc(t("addGoalIn"))+' — '+esc(catName)+'</button>';
+  });
+  if(cats.length) wrap.innerHTML = html;
   bindGoalButtons();
-  /* month chart */
-  var dim = new Date(y, m+1, 0).getDate();
+  var dim2 = new Date(y, m+1, 0).getDate();
   var sum=0, cnt=0, cols="";
-  for(var d=1; d<=dim; d++){
-    var dt=new Date(y,m,d); var k=dateKey(dt); var s=dayScore(k);
-    if(dt<=todayD()){ sum+=s; cnt++; }
+  for(var d=1; d<=dim2; d++){
+    var dt=new Date(y,m,d); var k=dateKey(dt); var sc=dayScore(k);
+    if(dt<=todayD()){ sum+=sc; cnt++; }
     var future = dt>todayD();
-    cols += '<div class="col'+(dateKey(dt)===dateKey(todayD())?" today":"")+'"><div class="track"><div class="fillbar '+(future?"grey":(s===100?"black":""))+'" style="height:'+Math.max(s,2)+'%"></div></div><span class="day">'+d+'</span></div>';
+    cols += '<div class="col'+(dateKey(dt)===dateKey(todayD())?" today":"")+'"><div class="track"><div class="fillbar '+(future?"grey":(sc===100?"black":""))+'" style="height:'+Math.max(sc,2)+'%"></div></div><span class="day">'+d+'</span></div>';
   }
   document.getElementById("month-chart").innerHTML = cols;
   document.getElementById("mo-avg").textContent = (cnt?Math.round(sum/cnt):0)+"%";
+  var mStart=new Date(y,m,1); var mEnd=new Date(y,m,dim2); if(mEnd>todayD()) mEnd=todayD();
+  document.getElementById("month-analysis").innerHTML = analysisHtml(mStart, mEnd);
 }
 function bindGoalButtons(){
   function on(sel, fn){ var els=document.querySelectorAll(sel); for(var i=0;i<els.length;i++) els[i].addEventListener("click", function(){ fn(this); }); }
   on("[data-gplus]", function(el){ changeGoal(el.getAttribute("data-gplus"), 1, true); });
   on("[data-gminus]", function(el){ changeGoal(el.getAttribute("data-gminus"), -1, false); });
-  on("[data-gadd]", function(el){
-    var id=el.getAttribute("data-gadd"); var inp=document.getElementById("amt-"+id);
-    var v=parseFloat(inp.value); if(!v || v<=0) return;
-    changeGoal(id, v, true); inp.value="";
-  });
-  on("[data-edit-goal]", function(el){ openGoalModal(el.getAttribute("data-edit-goal")); });
+  on("[data-gadd]", function(el){ var id=el.getAttribute("data-gadd"); var inp=document.getElementById("amt-"+id); var v=parseFloat(inp.value); if(!v || v<=0) return; changeGoal(id, v, true); inp.value=""; });
+  on("[data-edit-goal]", function(el){ openGoalModal(el.getAttribute("data-edit-goal"), el.getAttribute("data-cat")); });
+  on("[data-edit-cat]", function(el){ openCategoryModal(el.getAttribute("data-edit-cat")); });
+  on("[data-add-goal-cat]", function(el){ openGoalModal(null, el.getAttribute("data-add-goal-cat")); });
 }
+function findGoal(id){ var cats=catsForMonth(state.viewMonth); for(var i=0;i<cats.length;i++){ var g=cats[i].goals.find(function(x){return x.id===id;}); if(g) return g; } return null; }
 function changeGoal(id, delta, award){
-  var goals = goalsForMonth(state.viewMonth);
-  var g = goals.find(function(x){return x.id===id;}); if(!g) return;
+  var g = findGoal(id); if(!g) return;
   var wasComplete = g.current>=g.target;
   g.current = Math.max(0, g.current + delta);
-  if(award && delta>0) { addXp(5); toast("+5 XP"); }
-  if(award && delta<0) addXp(-5);
-  if(!wasComplete && g.current>=g.target) addXp(20);
+  if(g.kind!=="result"){ if(award && delta>0){ addXp(5); toast("+5 XP"); } if(award && delta<0) addXp(-5); if(!wasComplete && g.current>=g.target) addXp(20); }
+  else if(delta>0) toast("✓");
   save(); render();
 }
 
@@ -958,12 +1139,12 @@ function renderYear(){
     var monthly = Math.round(g.target/12*10)/10;
     return '<div class="card year-goal">'+
       '<div class="goal-head"><span class="gtitle ytitle">'+esc(itemTitle(g))+'</span><span class="pct" style="color:var(--red);font-weight:800;font-size:18px;">'+pct+'%</span></div>'+
-      '<p class="sub" style="margin-bottom:4px;">'+esc(t(g.subKey))+'</p>'+
-      '<div class="goal-nums"><span>'+g.current+' / '+g.target+' '+esc(t(g.unitKey))+'</span></div>'+
+      '<p class="sub" style="margin-bottom:4px;">'+esc(g.subKey?t(g.subKey):(g.sub||""))+'</p>'+
+      '<div class="goal-nums"><span>'+g.current+' / '+g.target+' '+esc(g.unitKey?t(g.unitKey):(g.unit||""))+'</span></div>'+
       '<div class="bar thick"><div class="fill" style="width:'+pct+'%"></div></div>'+
       '<ul class="mtargets">'+
-        '<li><span class="m">'+esc(t("monthlyTargets"))+' (≈ / 12)</span><span>'+monthly+' '+esc(t(g.unitKey))+'</span></li>'+
-        '<li><span class="m cur">'+esc(fmtMonth(todayD().getFullYear(), todayD().getMonth()))+' — '+esc(t("thisMonth"))+'</span><span>'+esc(t(g.mtKey))+'</span></li>'+
+        '<li><span class="m">'+esc(t("monthlyTargets"))+' (≈ / 12)</span><span>'+monthly+' '+esc(g.unitKey?t(g.unitKey):(g.unit||""))+'</span></li>'+
+        '<li><span class="m cur">'+esc(fmtMonth(todayD().getFullYear(), todayD().getMonth()))+' — '+esc(t("thisMonth"))+'</span><span>'+esc(g.mtText?g.mtText:(g.mtKey?t(g.mtKey):""))+'</span></li>'+
       '</ul>'+
       '<div class="goal-actions">'+
         '<input type="number" min="0" step="any" placeholder="'+esc(t("amountPh"))+'" id="yamt-'+g.id+'">'+
@@ -994,6 +1175,7 @@ function renderYear(){
     cols += '<div class="col'+(monthKey(d)===curMk?" today":"")+'"><span class="val">'+(future?"–":avg+"%")+'</span><div class="track"><div class="fillbar '+(future?"grey":(avg===100?"black":""))+'" style="height:'+Math.max(avg,2)+'%"></div></div><span class="day">'+esc(lbl)+'</span></div>';
   }
   document.getElementById("year-chart").innerHTML = cols;
+  var yStart=new Date(2026,11,1); document.getElementById("year-analysis").innerHTML = analysisHtml(yStart, todayD());
 }
 function defaultStep(id){ var g=state.yearGoals.find(function(x){return x.id===id;}); return g?g.step:1; }
 function changeYear(id, delta){
@@ -1040,7 +1222,8 @@ function renderChallenges(){
 
   /* badges */
   var anyGoalDone=false;
-  Object.keys(state.monthlyGoals).forEach(function(mk){ state.monthlyGoals[mk].forEach(function(g){ if(g.current>=g.target && g.target>0) anyGoalDone=true; }); });
+  Object.keys(state.monthlyGoals).forEach(function(mk){ (state.monthlyGoals[mk]||[]).forEach(function(g){ if(g.current>=g.target && g.target>0) anyGoalDone=true; }); });
+  if(state.monthCats) Object.keys(state.monthCats).forEach(function(mk){ state.monthCats[mk].forEach(function(c){ c.goals.forEach(function(g){ if(g.current>=g.target && g.target>0) anyGoalDone=true; }); }); });
   var anyChallengeDone = done>=90 || state.minis.some(function(c){ return c.current>=c.target && c.target>0; });
   var badges=[
     { icon:"🔥", name:t("bFirst"), desc:t("bFirstD"), un: !!state.everQuest },
@@ -1101,42 +1284,73 @@ function openQuestModal(id){
       save(); render();
     } : null);
 }
-function openGoalModal(id){
-  var goals=goalsForMonth(state.viewMonth);
-  var g = id ? goals.find(function(x){return x.id===id;}) : null;
-  var typeOpts = ["count","money","habit"].map(function(ty){
-    var lbl = ty==="count"?t("typeCount"):ty==="money"?t("typeMoney"):t("typeHabit");
-    return '<option value="'+ty+'"'+(g&&g.type===ty?" selected":"")+'>'+esc(lbl)+'</option>';
-  }).join("");
+function openCategoryModal(id){
+  var cats=catsForMonth(state.viewMonth);
+  var cat = id ? cats.find(function(x){return x.id===id;}) : null;
+  openModal(cat?t("editCategory"):t("newCategory"),
+    field(t("catName"), "f-title", cat?(cat.nameKey?t(cat.nameKey):cat.name):""),
+    function(){
+      var v=document.getElementById("f-title").value.trim(); if(!v) return false;
+      if(cat){ cat.name=v; cat.nameKey=null; }
+      else cats.push({ id:uid("cat"), name:v, nameKey:null, goals:[] });
+      save(); render();
+    },
+    cat ? function(){ state.monthCats[state.viewMonth]=cats.filter(function(x){return x.id!==cat.id;}); save(); render(); } : null);
+}
+function openGoalModal(id, catId){
+  var cats=catsForMonth(state.viewMonth);
+  var cat = catId ? cats.find(function(x){return x.id===catId;}) : (cats[0]||null);
+  var g = null;
+  if(id){ cats.forEach(function(c){ c.goals.forEach(function(x){ if(x.id===id){ g=x; cat=c; } }); }); }
+  if(!cat){ cats.push({ id:uid("cat"), name:"", nameKey:"generalCat", goals:[] }); cat=cats[cats.length-1]; }
+  var kindOpts = [["action",t("kindAction")],["result",t("kindResult")]].map(function(o){ return '<option value="'+o[0]+'"'+(g&&g.kind===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("");
+  var measOpts = [["yesno",t("measYesNo")],["count",t("measCount")],["value",t("measValue")]].map(function(o){ return '<option value="'+o[0]+'"'+(g&&g.measure===o[0]?" selected":"")+'>'+esc(o[1])+'</option>'; }).join("");
   openModal(g?t("editGoal"):t("newGoal"),
     field(t("goalTitleF"), "f-title", g?itemTitle(g):"")+
-    '<div class="field"><label for="f-type">'+esc(t("goalType"))+'</label><select id="f-type">'+typeOpts+'</select></div>'+
-    field(t("targetF"), "f-target", g?g.target:10, 'type="number" min="1" step="any"')+
+    '<div class="field"><label for="f-kind">'+esc(t("goalKind"))+'</label><select id="f-kind">'+kindOpts+'</select></div>'+
+    '<div class="field"><label for="f-measure">'+esc(t("measure"))+'</label><select id="f-measure">'+measOpts+'</select></div>'+
+    field(t("targetF"), "f-target", g?g.target:20, 'type="number" min="1" step="any"')+
     field(t("unitF"), "f-unit", g?g.unit:"", 'placeholder="'+esc(t("unitPh"))+'"'),
     function(){
       var v=document.getElementById("f-title").value.trim(); if(!v) return false;
       var tg=parseFloat(document.getElementById("f-target").value); if(!tg||tg<=0) return false;
-      var ty=document.getElementById("f-type").value;
+      var kd=document.getElementById("f-kind").value;
+      var ms=document.getElementById("f-measure").value;
       var un=document.getElementById("f-unit").value.trim();
-      if(g){ g.title=v; g.titleKey=null; g.type=ty; g.target=tg; g.unit=un; if(g.current>g.target) g.current=g.target; }
-      else goals.push({ id:uid("mg"), titleKey:null, title:v, type:ty, target:tg, current:0, unit:un });
+      if(g){ g.title=v; g.titleKey=null; g.kind=kd; g.measure=ms; g.target=tg; g.unit=un; }
+      else cat.goals.push({ id:uid("mg"), titleKey:null, title:v, kind:kd, measure:ms, target:tg, current:0, unit:un });
       save(); render();
     },
-    g ? function(){ state.monthlyGoals[state.viewMonth]=goals.filter(function(x){return x.id!==g.id;}); save(); render(); } : null);
+    g ? function(){ cat.goals=cat.goals.filter(function(x){return x.id!==g.id;}); save(); render(); } : null);
+}
+function copyFromLastMonth(){
+  var pp=state.viewMonth.split("-"); var prev=new Date(+pp[0], +pp[1]-2, 1); var pmk=monthKey(prev);
+  var src = (state.monthCats && state.monthCats[pmk]) ? state.monthCats[pmk] : null;
+  if(!src || !src.length || src.every(function(c){return !c.goals.length;})){ toast(t("noLastMonth")); return; }
+  state.monthCats[state.viewMonth]=src.map(function(c){
+    return { id:uid("cat"), name:c.name||"", nameKey:c.nameKey||null, goals:c.goals.map(function(g){ return { id:uid("mg"), title:g.title||"", titleKey:g.titleKey||null, kind:g.kind||"action", measure:g.measure||"yesno", target:g.target||1, current:0, unit:g.unit||"" }; }) };
+  });
+  save(); render(); toast(t("copiedOk"));
 }
 function openYearModal(id){
-  var g=state.yearGoals.find(function(x){return x.id===id;}); if(!g) return;
-  openModal(t("editGoal"),
-    field(t("goalTitleF"), "f-title", itemTitle(g))+
-    field(t("targetF"), "f-target", g.target, 'type="number" min="1" step="any"')+
-    field(t("thisMonth"), "f-mt", t(g.mtKey)),
+  var g = id ? state.yearGoals.find(function(x){return x.id===id;}) : null;
+  openModal(g?t("editYearGoal"):t("newYearGoal"),
+    field(t("goalTitleF"), "f-title", g?itemTitle(g):"")+
+    field(t("goalSubF"), "f-sub", g?(g.subKey?t(g.subKey):(g.sub||"")):"")+
+    field(t("targetF"), "f-target", g?g.target:100, 'type="number" min="1" step="any"')+
+    field(t("unitF2"), "f-unit", g?(g.unitKey?t(g.unitKey):(g.unit||"")):"")+
+    field(t("thisMonth"), "f-mt", g?(g.mtText?g.mtText:(g.mtKey?t(g.mtKey):"")):""),
     function(){
       var v=document.getElementById("f-title").value.trim(); if(!v) return false;
       var tg=parseFloat(document.getElementById("f-target").value); if(!tg||tg<=0) return false;
-      g.title=v; g.titleKey=null; g.target=tg;
-      var mt=document.getElementById("f-mt").value.trim(); if(mt){ g.mtText=mt; g.mtKey=null; }
+      var sub=document.getElementById("f-sub").value.trim();
+      var un=document.getElementById("f-unit").value.trim();
+      var mt=document.getElementById("f-mt").value.trim();
+      if(g){ g.title=v; g.titleKey=null; g.sub=sub; g.subKey=null; g.target=tg; g.unit=un; g.unitKey=null; if(mt){ g.mtText=mt; g.mtKey=null; } }
+      else state.yearGoals.push({ id:uid("yg"), titleKey:null, title:v, subKey:null, sub:sub, unitKey:null, unit:un, mtKey:null, mtText:mt, target:tg, current:0, step:10 });
       save(); render();
-    }, null);
+    },
+    g ? function(){ state.yearGoals=state.yearGoals.filter(function(x){return x.id!==g.id;}); save(); render(); } : null);
 }
 function openChallengeModal(id){
   var c = id ? state.minis.find(function(x){return x.id===id;}) : null;
@@ -1221,7 +1435,9 @@ for(var li=0; li<langBtns.length; li++) langBtns[li].addEventListener("click", f
   state.lang=this.getAttribute("data-lang"); save(); applyI18n(); render();
 });
 document.getElementById("btn-add-quest").addEventListener("click", function(){ openQuestModal(null); });
-document.getElementById("btn-add-goal").addEventListener("click", function(){ openGoalModal(null); });
+document.getElementById("btn-add-cat").addEventListener("click", function(){ openCategoryModal(null); });
+document.getElementById("btn-copy-last").addEventListener("click", function(){ copyFromLastMonth(); });
+document.getElementById("btn-add-year").addEventListener("click", function(){ openYearModal(null); });
 document.getElementById("btn-add-challenge").addEventListener("click", function(){ openChallengeModal(null); });
 document.getElementById("m-prev").addEventListener("click", function(){
   var p=state.viewMonth.split("-"); var d=new Date(+p[0], +p[1]-2, 1); state.viewMonth=monthKey(d); save(); render();
@@ -1232,7 +1448,7 @@ document.getElementById("m-next").addEventListener("click", function(){
 });
 
 /* yearly goal mt text: patch itemTitle usage for mtKey */
-function mtText(g){ return g.mtText ? g.mtText : t(g.mtKey); }
+function mtText(g){ return g.mtText ? g.mtText : (g.mtKey ? t(g.mtKey) : ""); }
 
 function render(){
   applyI18n();
@@ -1249,7 +1465,7 @@ renderYear = function(){
   var cards=document.querySelectorAll("#year-goals .mtargets li:last-child span:last-child");
   state.yearGoals.forEach(function(g,i){ if(g.mtText && cards[i]) cards[i].textContent=g.mtText; });
 };
-save();
+migrateCats(); save();
 render();
 </script>
 <script>
